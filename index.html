@@ -4,2123 +4,474 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Anime Clash: Ultimate Arcade</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            font-family: Impact, 'Arial Black', sans-serif;
-            user-select: none;
-            text-transform: uppercase;
-            font-style: italic;
-        }
-
-        body {
-            margin: 0;
-            background-color: #000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            color: white;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        /* ANIME SPEEDLINE BACKGROUND ANIMATION */
-        @keyframes speedlines {
-            0% {
-                background-position: 0 0;
-            }
-
-            100% {
-                background-position: 100px 100px;
-            }
-        }
-
-        .anime-bg {
-            background-color: #0a0a14;
-            background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0, rgba(255, 255, 255, 0.02) 2px, transparent 2px, transparent 10px);
-            background-size: 15px 15px;
-            animation: speedlines 0.5s linear infinite;
-        }
-
-        /* EPIC TITLE GLOW */
-        h1.main-title {
-            font-size: 80px;
-            margin: 10px 0;
-            color: #fff;
-            letter-spacing: 8px;
-            text-shadow: 5px 5px 0px #ff0055, -5px -5px 0px #00ffff, 0 0 30px #fff;
-            z-index: 100;
-        }
-
-        /* CLICK TO START SCREEN */
-        #unlock-screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at center, #111 0%, #000 100%);
-            z-index: 9999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            cursor: pointer;
-        }
-
-        @keyframes pulse {
-            0% {
-                opacity: 1;
-                transform: scale(1);
-                text-shadow: 0 0 20px #00ffff;
-            }
-
-            50% {
-                opacity: 0.5;
-                transform: scale(1.05);
-                text-shadow: 0 0 50px #00ffff;
-            }
-
-            100% {
-                opacity: 1;
-                transform: scale(1);
-                text-shadow: 0 0 20px #00ffff;
-            }
-        }
-
-        .pulse-text {
-            font-size: 60px;
-            color: #00ffff;
-            animation: pulse 1.5s infinite;
-            letter-spacing: 6px;
-        }
-
-        #menu-screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: none;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 50;
-        }
-
-        #back-btn {
-            position: absolute;
-            top: 30px;
-            left: 30px;
-            padding: 10px 25px;
-            font-size: 24px;
-            background: rgba(0, 0, 0, 0.8);
-            border: 3px solid #fff;
-            color: white;
-            cursor: pointer;
-            transition: all 0.1s;
-            display: none;
-            z-index: 100;
-            box-shadow: 4px 4px 0 #00ffff;
-        }
-
-        #back-btn:hover {
-            background: #fff;
-            color: #000;
-            box-shadow: 6px 6px 0 #ff0055;
-            transform: translate(-2px, -2px);
-        }
-
-        #mode-select-container {
-            text-align: center;
-        }
-
-        #mode-select {
-            display: flex;
-            gap: 40px;
-            margin-top: 40px;
-            justify-content: center;
-        }
-
-        #time-select {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 30px;
-            margin-top: 50px;
-            font-size: 48px;
-            color: #fff;
-            text-shadow: 0 0 20px #fff;
-        }
-
-        #time-select span.arrow {
-            cursor: pointer;
-            color: #ffaa00;
-            transition: transform 0.1s;
-        }
-
-        #time-select span.arrow:hover {
-            transform: scale(1.3);
-            text-shadow: 0 0 30px #ffaa00;
-        }
-
-        #diff-select {
-            display: flex;
-            gap: 40px;
-            margin-top: 40px;
-            justify-content: center;
-        }
-
-        #char-roster {
-            display: none;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-            margin: 20px 0;
-            transition: opacity 0.2s;
-        }
-
-        #map-roster {
-            display: none;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 25px;
-            margin: 30px 0;
-            transition: opacity 0.2s;
-        }
-
-        .char-card {
-            width: 130px;
-            height: 130px;
-            background: rgba(0, 0, 0, 0.8);
-            border: 3px solid #444;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            cursor: pointer;
-            transition: transform 0.1s, border-color 0.1s;
-            text-align: center;
-            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9);
-        }
-
-        .map-card {
-            width: 180px;
-            height: 140px;
-            background: rgba(0, 0, 0, 0.8);
-            border: 3px solid #444;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            cursor: pointer;
-            transition: transform 0.1s, border-color 0.1s;
-            text-align: center;
-        }
-
-        .char-card:hover,
-        .map-card:hover {
-            transform: scale(1.15);
-            border-color: #fff;
-            box-shadow: 0 0 20px #fff;
-            z-index: 10;
-        }
-
-        .selected-p1 {
-            border-color: #00ffff !important;
-            box-shadow: 0 0 40px #00ffff !important;
-            transform: scale(1.15);
-            z-index: 5;
-        }
-
-        .selected-p2 {
-            border-color: #ff0055 !important;
-            box-shadow: 0 0 40px #ff0055 !important;
-            transform: scale(1.15);
-            z-index: 5;
-        }
-
-        .selected-map {
-            border-color: #ffaa00 !important;
-            box-shadow: 0 0 40px #ffaa00 !important;
-            transform: scale(1.15);
-        }
-
-        #menu-status {
-            font-size: 36px;
-            color: #fff;
-            text-shadow: 0 0 20px #fff;
-            height: 45px;
-            transition: color 0.2s;
-            letter-spacing: 3px;
-            margin-top: 10px;
-        }
-
-        .big-btn {
-            padding: 25px 50px;
-            font-size: 32px;
-            background: rgba(0, 0, 0, 0.8);
-            border: 4px solid #fff;
-            color: #fff;
-            cursor: pointer;
-            transition: all 0.1s;
-            box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.5);
-        }
-
-        .big-btn:hover {
-            background: #fff;
-            color: #000;
-            box-shadow: 8px 8px 0 #ffaa00;
-            transform: translate(-2px, -2px);
-        }
-
-        #start-btn {
-            display: none;
-            background: #ffaa00;
-            color: #000;
-            border-color: #ffaa00;
-            box-shadow: 6px 6px 0 #fff;
-            margin-top: 30px;
-        }
-
-        #start-btn:hover {
-            background: #fff;
-            box-shadow: 8px 8px 0 #ffaa00;
-        }
-
-        /* --- BATTLE UI --- */
-        #game-container {
-            position: relative;
-            display: none;
-        }
-
-        #ui {
-            position: absolute;
-            top: 20px;
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            padding: 0 40px;
-            z-index: 10;
-        }
-
-        .player-info {
-            display: flex;
-            flex-direction: column;
-            width: 500px;
-            position: relative;
-        }
-
-        .nameplate {
-            font-size: 32px;
-            text-shadow: 3px 3px 0 #000, 0 0 15px #000;
-            margin-bottom: 5px;
-            letter-spacing: 2px;
-        }
-
-        #p1-name {
-            color: #00ffff;
-        }
-
-        #p2-name {
-            color: #ff0055;
-            text-align: right;
-        }
-
-        .combo-text {
-            position: absolute;
-            top: 75px;
-            font-size: 64px;
-            color: #fff;
-            text-shadow: 5px 5px 0 #ff0000, 0 0 25px #ffaa00;
-            opacity: 0;
-            transition: opacity 0.1s, transform 0.1s;
-            pointer-events: none;
-        }
-
-        #p1-combo {
-            left: 0;
-            transform-origin: left center;
-        }
-
-        #p2-combo {
-            right: 0;
-            transform-origin: right center;
-            text-align: right;
-        }
-
-        .health-bg {
-            width: 100%;
-            height: 35px;
-            background: rgba(0, 0, 0, 0.8);
-            border: 4px solid #fff;
-            transform: skewX(-25deg);
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
-            overflow: hidden;
-        }
-
-        .health-bar {
-            height: 100%;
-            width: 100%;
-            transition: width 0.15s ease-out;
-            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.9);
-        }
-
-        #p1-health {
-            background: #00ffff;
-        }
-
-        #p2-health {
-            background: #ff0055;
-            float: right;
-        }
-
-        .energy-bg {
-            width: 85%;
-            height: 15px;
-            margin-top: 8px;
-            background: rgba(0, 0, 0, 0.8);
-            border: 2px solid #fff;
-            transform: skewX(-25deg);
-            overflow: hidden;
-        }
-
-        #p2-energy-container {
-            align-self: flex-end;
-        }
-
-        .energy-bar {
-            height: 100%;
-            width: 0%;
-            transition: width 0.1s ease-out;
-            box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.9);
-        }
-
-        #p1-energy {
-            background: #00ffff;
-        }
-
-        #p2-energy {
-            background: #ff0055;
-            float: right;
-        }
-
-        #timer {
-            font-size: 60px;
-            text-shadow: 0 0 25px #fff;
-            background: rgba(0, 0, 0, 0.8);
-            padding: 5px 30px;
-            border: 4px solid #fff;
-            transform: skewX(-15deg);
-            box-shadow: 6px 6px 0 #000;
-        }
-
-        #announcer {
-            position: absolute;
-            top: 40%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 180px;
-            color: white;
-            text-shadow: 8px 8px 0 #ff0055, 0 0 50px #ffaa00;
-            z-index: 30;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.05s, transform 0.05s;
-            letter-spacing: 20px;
-        }
-
-        #result-screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: none;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.85);
-            z-index: 20;
-        }
-
-        #winnerText {
-            font-size: 100px;
-            text-shadow: 6px 6px 0 #ff0055, 0 0 40px #ffcc00;
-            letter-spacing: 10px;
-            margin-bottom: 50px;
-        }
-
-        canvas {
-            border: 6px solid #222;
-            box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
-            overflow: hidden;
-            background: #000;
-        }
-
-        .controls {
-            margin-top: 25px;
-            text-align: center;
-            color: #aaa;
-            font-size: 18px;
-            line-height: 1.8;
-            display: none;
-            background: rgba(0, 0, 0, 0.8);
-            padding: 15px 30px;
-            border: 2px solid #444;
-        }
-
-        .controls strong {
-            color: #fff;
-            font-size: 20px;
-        }
-
-        .highlight {
-            color: #00ffff;
-        }
-
-        .highlight2 {
-            color: #ff0055;
-        }
-
-        .dash-txt {
-            color: #ffaa00;
-        }
-
-        /* CONTROLS MODAL */
-        #controls-modal {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: none;
-            background: rgba(0, 0, 0, 0.95);
-            z-index: 200;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            overflow-y: auto;
-        }
-
-        .controls-grid {
-            display: flex;
-            gap: 40px;
-            margin-top: 30px;
-        }
-
-        .controls-col {
-            background: rgba(255, 255, 255, 0.05);
-            border: 2px solid #555;
-            padding: 20px;
-            text-align: left;
-            width: 350px;
-        }
-
-        .controls-col h2 {
-            color: #fff;
-            text-align: center;
-            margin-top: 0;
-            text-shadow: 0 0 10px #fff;
-        }
-
-        .ctrl-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-            border-bottom: 1px solid #333;
-            padding-bottom: 10px;
-        }
-
-        .ctrl-lbl {
-            color: #aaa;
-            font-size: 18px;
-        }
-
-        .ctrl-btn {
-            background: #222;
-            border: 2px solid #aaa;
-            color: #fff;
-            font-size: 16px;
-            width: 120px;
-            padding: 8px;
-            cursor: pointer;
-            transition: all 0.1s;
-            text-align: center;
-            text-transform: uppercase;
-        }
-
-        .ctrl-btn:hover {
-            border-color: #00ffff;
-            box-shadow: 0 0 10px #00ffff;
-        }
-
-        .ctrl-btn.listening {
-            background: #00ffff;
-            color: #000;
-            box-shadow: 0 0 20px #00ffff;
-            animation: pulse 1s infinite;
-        }
-
-        .reset-btn {
-            width: 100%;
-            background: #550000;
-            border: 2px solid #ff0055;
-            color: #fff;
-            padding: 10px;
-            margin-top: 20px;
-            cursor: pointer;
-            font-size: 18px;
-            transition: 0.1s;
-        }
-
-        .reset-btn:hover {
-            background: #ff0055;
-            box-shadow: 0 0 15px #ff0055;
-        }
-
-        #ctrl-warning {
-            color: #ff0055;
-            font-size: 20px;
-            height: 30px;
-            margin-top: 20px;
-            text-shadow: 0 0 10px #ff0055;
-        }
-
-        #pause-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            display: none;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 5000;
-            backdrop-filter: blur(8px);
-        }
-
-        .pause-content {
-            text-align: center;
-            animation: slideIn 0.3s ease-out;
-        }
-
-        @keyframes slideIn {
-            from {
-                transform: translateY(-50px);
-                opacity: 0;
-            }
-
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-    </style>
+    <title>ANIME CLASH — Modern 2.5D Arena Fighter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
-    <button id="mute-btn" onclick="toggleMute()"
-        style="position: absolute; top: 20px; right: 20px; z-index: 1000; background: rgba(0,0,0,0.8); border: 2px solid white; color: white; padding: 10px; cursor: pointer; font-size: 24px; box-shadow: 4px 4px 0 #00ffff; transition: all 0.1s;">🔊</button>
-
-    <div id="unlock-screen" class="anime-bg" onclick="unlockGame()">
-        <h1 class="main-title" style="font-size: 120px;">ANIME CLASH</h1>
-        <div class="pulse-text">CLICK ANYWHERE TO START</div>
-    </div>
-
-    <div id="menu-screen" class="anime-bg">
-        <button id="back-btn" class="ui-btn">&#9664; BACK</button>
-
-        <h1 class="main-title">ANIME CLASH</h1>
-        <div id="menu-status">SELECT GAME MODE</div>
-
-        <div id="mode-select-container">
-            <div id="mode-select">
-                <button class="big-btn ui-btn"
-                    style="border-color:#00ffff; color:#00ffff; box-shadow: 6px 6px 0 rgba(0,255,255,0.5);"
-                    onclick="selectMode(true)">VS CPU</button>
-                <button class="big-btn ui-btn"
-                    style="border-color:#ff0055; color:#ff0055; box-shadow: 6px 6px 0 rgba(255,0,85,0.5);"
-                    onclick="selectMode(false)">VS PLAYER</button>
+    <!-- Compact Global Audio Dock -->
+    <div id="global-audio-bar">
+        <button id="mute-btn" class="audio-toggle-btn" title="Toggle Audio (M)">🔊</button>
+        <div id="audio-popover" class="audio-popover">
+            <div class="vol-row">
+                <label for="sfx-vol">SFX</label>
+                <input id="sfx-vol" type="range" min="0" max="100" value="80">
             </div>
-            <div id="settings-select" style="margin-top: 20px; text-align: center;">
-                <button class="big-btn ui-btn"
-                    style="border-color:#ffaa00; color:#ffaa00; box-shadow: 6px 6px 0 rgba(255,170,0,0.5); font-size: 24px; padding: 15px 30px;"
-                    onclick="openControls()">CONTROLS</button>
-            </div>
-            <div id="time-select">
-                <span class="arrow ui-btn" onclick="adjustTime(-30)">&#9664;</span>
-                <span id="time-display">90 SEC</span>
-                <span class="arrow ui-btn" onclick="adjustTime(30)">&#9654;</span>
-            </div>
-        </div>
-
-        <div id="diff-select" style="display: none;">
-            <button class="big-btn ui-btn" style="border-color:#00ff44; color:#00ff44;"
-                onclick="selectDiff('easy')">EASY</button>
-            <button class="big-btn ui-btn" style="border-color:#ffaa00; color:#ffaa00;"
-                onclick="selectDiff('medium')">MEDIUM</button>
-            <button class="big-btn ui-btn" style="border-color:#ff0055; color:#ff0055;"
-                onclick="selectDiff('hard')">HARD</button>
-        </div>
-
-        <div id="char-roster"></div>
-        <div id="map-roster"></div>
-        <button id="start-btn" class="big-btn ui-btn" onclick="launchMatch()">ENGAGE!</button>
-    </div>
-
-    <div id="pause-overlay">
-        <div class="pause-content">
-            <h1 class="main-title" style="font-size: 100px;">PAUSED</h1>
-            <div style="margin-top: 40px; display: flex; flex-direction: column; gap: 20px;">
-                <button class="big-btn ui-btn" style="border-color:#00ffff; color:#00ffff;"
-                    onclick="togglePause()">RESUME (ESC)</button>
-                <button class="big-btn ui-btn" style="border-color:#ff0055; color:#ff0055;" onclick="quitToMenu()">QUIT
-                    TO MENU</button>
+            <div class="vol-row">
+                <label for="bgm-vol">BGM</label>
+                <input id="bgm-vol" type="range" min="0" max="100" value="55">
             </div>
         </div>
     </div>
 
-    <div id="controls-modal" class="anime-bg">
-        <h1 class="main-title" style="font-size: 60px;">CUSTOM CONTROLS</h1>
-        <div id="ctrl-warning"></div>
-        <div class="controls-grid">
-            <div class="controls-col" id="col-p1">
-                <h2 style="color: #00ffff;">PLAYER 1</h2>
-                <div class="ctrl-row"><span class="ctrl-lbl">LEFT</span><button class="ctrl-btn" id="btn-p1-left"
-                        onclick="listenKey('p1','left')">A</button></div>
-                <div class="ctrl-row"><span class="ctrl-lbl">RIGHT</span><button class="ctrl-btn" id="btn-p1-right"
-                        onclick="listenKey('p1','right')">D</button></div>
-                <div class="ctrl-row"><span class="ctrl-lbl">JUMP</span><button class="ctrl-btn" id="btn-p1-jump"
-                        onclick="listenKey('p1','jump')">W</button></div>
-                <div class="ctrl-row"><span class="ctrl-lbl">BLOCK</span><button class="ctrl-btn" id="btn-p1-block"
-                        onclick="listenKey('p1','block')">S</button></div>
-                <div class="ctrl-row"><span class="ctrl-lbl">ATTACK</span><button class="ctrl-btn" id="btn-p1-attack"
-                        onclick="listenKey('p1','attack')">SPACE</button></div>
-                <div class="ctrl-row"><span class="ctrl-lbl">DASH</span><button class="ctrl-btn" id="btn-p1-dash"
-                        onclick="listenKey('p1','dash')">Q</button></div>
-                <div class="ctrl-row"><span class="ctrl-lbl">ULTIMATE</span><button class="ctrl-btn"
-                        id="btn-p1-ultimate" onclick="listenKey('p1','ultimate')">E</button></div>
-                <button class="reset-btn" onclick="resetControls('p1')">RESET P1</button>
+    <!-- Animated Sumi-e Ink & Ember Backdrop Canvas -->
+    <canvas id="menu-bg-canvas"></canvas>
+
+    <!-- 1. MODERN EDITORIAL TITLE SPLASH -->
+    <div id="unlock-screen">
+        <div class="splash-kanji-bg">決戦</div>
+        <div class="splash-content">
+            <div class="splash-eyebrow">
+                <span class="eyebrow-line"></span>
+                <span>ULTIMATE 2.5D ANIME FIGHTER</span>
+                <span class="eyebrow-line"></span>
             </div>
-            <div class="controls-col" id="col-p2">
-                <h2 style="color: #ff0055;">PLAYER 2</h2>
-                <div class="ctrl-row"><span class="ctrl-lbl">LEFT</span><button class="ctrl-btn" id="btn-p2-left"
-                        onclick="listenKey('p2','left')">ARROWLEFT</button></div>
-                <div class="ctrl-row"><span class="ctrl-lbl">RIGHT</span><button class="ctrl-btn" id="btn-p2-right"
-                        onclick="listenKey('p2','right')">ARROWRIGHT</button></div>
-                <div class="ctrl-row"><span class="ctrl-lbl">JUMP</span><button class="ctrl-btn" id="btn-p2-jump"
-                        onclick="listenKey('p2','jump')">ARROWUP</button></div>
-                <div class="ctrl-row"><span class="ctrl-lbl">BLOCK</span><button class="ctrl-btn" id="btn-p2-block"
-                        onclick="listenKey('p2','block')">ARROWDOWN</button></div>
-                <div class="ctrl-row"><span class="ctrl-lbl">ATTACK</span><button class="ctrl-btn" id="btn-p2-attack"
-                        onclick="listenKey('p2','attack')">ENTER</button></div>
-                <div class="ctrl-row"><span class="ctrl-lbl">DASH</span><button class="ctrl-btn" id="btn-p2-dash"
-                        onclick="listenKey('p2','dash')">/</button></div>
-                <div class="ctrl-row"><span class="ctrl-lbl">ULTIMATE</span><button class="ctrl-btn"
-                        id="btn-p2-ultimate" onclick="listenKey('p2','ultimate')">SHIFT</button></div>
-                <button class="reset-btn" onclick="resetControls('p2')">RESET P2</button>
+            <h1 class="brand-logo hero-logo">
+                <span class="logo-anime">ANIME</span>
+                <span class="logo-slash"></span>
+                <span class="logo-clash">CLASH</span>
+            </h1>
+            <div class="splash-jp-sub">究極のアニメ格闘アリーナ — EDITION 2.0</div>
+            <div class="splash-features">
+                <span>12 LEGENDS</span>
+                <i class="dot"></i>
+                <span>8 LIVING ARENAS</span>
+                <i class="dot"></i>
+                <span>PARRIES &amp; SPECIALS</span>
+                <i class="dot"></i>
+                <span>BEAM CLASH</span>
             </div>
+            <button class="cta-enter-btn" type="button">
+                <span>ENTER ARENA</span>
+                <span class="cta-hint">CLICK OR PRESS ENTER</span>
+            </button>
         </div>
-        <button class="big-btn ui-btn" style="margin-top: 30px; border-color:#fff"
-            onclick="closeControls()">DONE</button>
     </div>
 
-    <div id="game-container">
-        <div id="ui">
-            <div class="player-info">
-                <div id="p1-name" class="nameplate">P1</div>
-                <div class="health-bg">
-                    <div id="p1-health" class="health-bar"></div>
+    <!-- 2. MAIN MENU / SELECTION EXPERIENCE -->
+    <div id="menu-screen">
+        <!-- Top Slim Navigation Chrome -->
+        <header class="top-chrome">
+            <div class="chrome-left">
+                <button id="back-btn" class="back-pill">◀ BACK</button>
+                <div class="mini-brand">
+                    <span class="mini-brand-main">ANIME CLASH</span>
+                    <span class="mini-brand-jp">決戦 2.0</span>
                 </div>
-                <div class="energy-bg">
-                    <div id="p1-energy" class="energy-bar"></div>
-                </div>
-                <div id="p1-combo" class="combo-text">2 HITS!</div>
             </div>
-            <div id="timer">90</div>
-            <div class="player-info">
-                <div id="p2-name" class="nameplate">P2</div>
-                <div class="health-bg">
-                    <div id="p2-health" class="health-bar"></div>
-                </div>
-                <div class="energy-bg" id="p2-energy-container">
-                    <div id="p2-energy" class="energy-bar"></div>
-                </div>
-                <div id="p2-combo" class="combo-text">2 HITS!</div>
+            <div class="chrome-center">
+                <span id="menu-status-jp" class="status-jp">モード選択</span>
+                <span id="menu-status" class="status-en">SELECT GAME MODE</span>
             </div>
-        </div>
+            <div class="chrome-right"></div>
+        </header>
 
-        <div id="announcer">3</div>
+        <!-- A. ASYMMETRIC CONSOLE LOBBY (MODE SELECT) -->
+        <section id="mode-select-container" class="menu-panel lobby-panel">
+            <div class="lobby-grid">
+                <!-- Left Editorial Menu Rail -->
+                <div class="lobby-rail">
+                    <div class="rail-heading">BATTLE MODES</div>
+                    <div class="rail-list">
+                        <button class="rail-item ui-btn" data-mode="cpu">
+                            <span class="rail-bar"></span>
+                            <div class="rail-text">
+                                <span class="rail-title">VERSUS CPU</span>
+                                <span class="rail-sub">CPU対戦 — Adaptive 4-tier tactical AI</span>
+                            </div>
+                            <span class="rail-arrow">→</span>
+                        </button>
+                        <button class="rail-item ui-btn" data-mode="pvp">
+                            <span class="rail-bar"></span>
+                            <div class="rail-text">
+                                <span class="rail-title">LOCAL VERSUS</span>
+                                <span class="rail-sub">ローカル対戦 — 2-Player keyboard duel</span>
+                            </div>
+                            <span class="rail-arrow">→</span>
+                        </button>
+                        <button class="rail-item ui-btn" data-mode="training">
+                            <span class="rail-bar"></span>
+                            <div class="rail-text">
+                                <span class="rail-title">TRAINING DOJO</span>
+                                <span class="rail-sub">トレーニング — Free combos, specials &amp; parries</span>
+                            </div>
+                            <span class="rail-arrow">→</span>
+                        </button>
+                        <button id="open-controls-btn" class="rail-item rail-secondary ui-btn">
+                            <span class="rail-bar"></span>
+                            <div class="rail-text">
+                                <span class="rail-title">CUSTOM CONTROLS</span>
+                                <span class="rail-sub">操作設定 — Remap P1 &amp; P2 bindings</span>
+                            </div>
+                            <span class="rail-arrow">⚙</span>
+                        </button>
+                    </div>
 
-        <div id="result-screen">
-            <div id="winnerText">P1 WINS</div>
-            <div style="display: flex; flex-direction: row;">
-                <button onclick="rematch()" class="pm-btn ui-btn">REMATCH</button>
-                <button onclick="returnToMenu()" class="pm-btn ui-btn">MAIN MENU</button>
+                    <!-- Match Rules Strip -->
+                    <div class="rules-strip">
+                        <div class="rule-pill">
+                            <span class="rule-lbl">ROUNDS</span>
+                            <div class="rule-ctrl">
+                                <button class="step-btn ui-btn" data-round-delta="-2">−</button>
+                                <span id="rounds-display">BEST OF 3</span>
+                                <button class="step-btn ui-btn" data-round-delta="2">+</button>
+                            </div>
+                        </div>
+                        <div class="rule-pill">
+                            <span class="rule-lbl">TIME</span>
+                            <div class="rule-ctrl">
+                                <button class="step-btn ui-btn" data-time-delta="-30">−</button>
+                                <span id="time-display">99 SEC</span>
+                                <button class="step-btn ui-btn" data-time-delta="30">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Live Animated Hero Showcase -->
+                <div class="lobby-showcase">
+                    <div id="lobby-kanji" class="showcase-kanji">孫悟空</div>
+                    <canvas id="lobby-hero-canvas" width="480" height="440"></canvas>
+                    <div class="showcase-meta">
+                        <span id="lobby-hero-arch" class="meta-badge">ALL-ROUNDER</span>
+                        <div id="lobby-hero-name" class="meta-name">GOKU</div>
+                        <div id="lobby-hero-ult" class="meta-ult">ULTIMATE // KAMEHAMEHA (かめはめ波)</div>
+                    </div>
+                </div>
             </div>
-        </div>
+        </section>
 
-        <canvas id="gameCanvas" width="1280" height="720"></canvas>
+        <!-- B. COMBAT RANK DIFFICULTY SELECT -->
+        <section id="diff-select" class="menu-panel diff-panel">
+            <div class="diff-grid">
+                <button class="diff-card rank-d ui-btn" data-diff="easy">
+                    <span class="rank-letter">D</span>
+                    <span class="diff-name">ROOKIE</span>
+                    <span class="diff-tag">EASY</span>
+                    <span class="diff-sub">Forgiving pace with wide counter windows</span>
+                </button>
+                <button class="diff-card rank-b ui-btn" data-diff="medium">
+                    <span class="rank-letter">B</span>
+                    <span class="diff-name">WARRIOR</span>
+                    <span class="diff-tag">MEDIUM</span>
+                    <span class="diff-sub">Balanced combos, specials &amp; defense</span>
+                </button>
+                <button class="diff-card rank-s ui-btn" data-diff="hard">
+                    <span class="rank-letter">S</span>
+                    <span class="diff-name">MASTER</span>
+                    <span class="diff-tag">HARD</span>
+                    <span class="diff-sub">Air juggles, parries &amp; cross-up pressure</span>
+                </button>
+                <button class="diff-card rank-ss ui-btn" data-diff="nightmare">
+                    <span class="rank-letter">SS</span>
+                    <span class="diff-name">OVERLORD</span>
+                    <span class="diff-tag">NIGHTMARE</span>
+                    <span class="diff-sub">Relentless boss-tier reaction &amp; clash AI</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- C. FULL-BLEED MODERN VS CHARACTER SELECT -->
+        <section id="char-select-section" class="menu-panel char-panel">
+            <div class="vs-stage">
+                <!-- P1 Side Showcase -->
+                <div class="fighter-stage-side p1-side">
+                    <div id="p1-bg-kanji" class="side-kanji"></div>
+                    <div class="side-visual">
+                        <canvas id="p1-preview-canvas" width="260" height="230"></canvas>
+                    </div>
+                    <div class="side-info">
+                        <div class="side-tag-row">
+                            <span class="slot-badge p1-badge">P1</span>
+                            <span id="p1-preview-arch" class="arch-chip">CHOOSE FIGHTER</span>
+                        </div>
+                        <div id="p1-preview-name" class="side-name">???</div>
+                        <div id="p1-preview-moves" class="side-moves"></div>
+                        <div id="p1-preview-stats" class="side-stats"></div>
+                    </div>
+                </div>
+
+                <!-- Center VS Emblem -->
+                <div class="vs-emblem">
+                    <span>VS</span>
+                </div>
+
+                <!-- P2 Side Showcase -->
+                <div class="fighter-stage-side p2-side">
+                    <div id="p2-bg-kanji" class="side-kanji"></div>
+                    <div class="side-info side-info-right">
+                        <div class="side-tag-row side-tag-right">
+                            <span id="p2-preview-arch" class="arch-chip">WAITING</span>
+                            <span id="p2-tag-label" class="slot-badge p2-badge">CPU</span>
+                        </div>
+                        <div id="p2-preview-name" class="side-name">???</div>
+                        <div id="p2-preview-moves" class="side-moves"></div>
+                        <div id="p2-preview-stats" class="side-stats"></div>
+                    </div>
+                    <div class="side-visual">
+                        <canvas id="p2-preview-canvas" width="260" height="230"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compact 6x2 Modern Slanted Portrait Roster -->
+            <div class="roster-dock">
+                <div id="char-roster"></div>
+                <div class="roster-footer">
+                    <button id="random-char-btn" class="secondary-btn ui-btn">🎲 RANDOM FIGHTER</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- D. LIVE CINEMA ARENA SHOWCASE (MAP SELECT) -->
+        <section id="map-select-section" class="menu-panel map-panel">
+            <div class="stage-hero-frame">
+                <canvas id="stage-live-preview" width="960" height="360"></canvas>
+                <div class="stage-hero-overlay">
+                    <div class="stage-hero-info">
+                        <span id="stage-preview-tag" class="stage-tag">ARENA PREVIEW</span>
+                        <h2 id="stage-preview-name" class="stage-hero-title">SELECT AN ARENA</h2>
+                        <p id="stage-preview-desc" class="stage-hero-desc">Choose your battlefield below to begin the clash.</p>
+                    </div>
+                    <div class="stage-hero-cta">
+                        <button id="random-map-btn" class="secondary-btn ui-btn">🎲 RANDOM</button>
+                        <button id="start-btn" class="primary-engage-btn ui-btn">ENGAGE BATTLE ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="map-roster" class="stage-filmstrip"></div>
+        </section>
     </div>
 
-    <div class="controls" id="controls-hint">
-        <strong>P1:</strong> A/D (Move) | W (Jump/Double) | Space (Attack) | S (Block) | <span class="dash-txt">Q
-            (Dash)</span> | <span class="highlight">E (Ultimate)</span> <br>
-        <span id="p2-controls-text"><strong>P2:</strong> Arrows (Move) | Up (Jump/Double) | Enter (Attack) | Down
-            (Block) | <span class="dash-txt">/ (Dash)</span> | <span class="highlight2">Shift (Ultimate)</span></span>
+    <!-- 3. CONTROLS REMAPPING MODAL -->
+    <div id="controls-modal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <span class="modal-jp">操作設定</span>
+                <h2 class="modal-title">CUSTOM CONTROLS</h2>
+                <p class="modal-tip">Directional attacks: <strong>UP + ATTACK</strong> (Launcher) &amp; <strong>DOWN + ATTACK</strong> (Sweep/Spike). Tap <strong>BLOCK</strong> right before impact for a <strong>PERFECT PARRY</strong>.</p>
+            </div>
+            <div id="ctrl-warning"></div>
+            <div class="controls-grid">
+                <div class="controls-col p1-col" id="col-p1">
+                    <h3>PLAYER 1</h3>
+                    <div class="ctrl-row"><span class="ctrl-lbl">MOVE LEFT</span><button class="ctrl-btn" id="btn-p1-left" data-player="p1" data-action="left">A</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">MOVE RIGHT</span><button class="ctrl-btn" id="btn-p1-right" data-player="p1" data-action="right">D</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">JUMP / UP</span><button class="ctrl-btn" id="btn-p1-jump" data-player="p1" data-action="jump">W</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">BLOCK / PARRY / DOWN</span><button class="ctrl-btn" id="btn-p1-block" data-player="p1" data-action="block">S</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">ATTACK (3-HIT)</span><button class="ctrl-btn" id="btn-p1-attack" data-player="p1" data-action="attack">SPACE</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">SIGNATURE SPECIAL</span><button class="ctrl-btn" id="btn-p1-special" data-player="p1" data-action="special">R</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">DASH / AIR DASH</span><button class="ctrl-btn" id="btn-p1-dash" data-player="p1" data-action="dash">Q</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">ULTIMATE (100%)</span><button class="ctrl-btn" id="btn-p1-ultimate" data-player="p1" data-action="ultimate">E</button></div>
+                    <button class="reset-btn ui-btn" data-reset="p1">RESET P1</button>
+                </div>
+
+                <div class="controls-col p2-col" id="col-p2">
+                    <h3>PLAYER 2</h3>
+                    <div class="ctrl-row"><span class="ctrl-lbl">MOVE LEFT</span><button class="ctrl-btn" id="btn-p2-left" data-player="p2" data-action="left">◀</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">MOVE RIGHT</span><button class="ctrl-btn" id="btn-p2-right" data-player="p2" data-action="right">▶</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">JUMP / UP</span><button class="ctrl-btn" id="btn-p2-jump" data-player="p2" data-action="jump">▲</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">BLOCK / PARRY / DOWN</span><button class="ctrl-btn" id="btn-p2-block" data-player="p2" data-action="block">▼</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">ATTACK (3-HIT)</span><button class="ctrl-btn" id="btn-p2-attack" data-player="p2" data-action="attack">ENTER</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">SIGNATURE SPECIAL</span><button class="ctrl-btn" id="btn-p2-special" data-player="p2" data-action="special">.</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">DASH / AIR DASH</span><button class="ctrl-btn" id="btn-p2-dash" data-player="p2" data-action="dash">/</button></div>
+                    <div class="ctrl-row"><span class="ctrl-lbl">ULTIMATE (100%)</span><button class="ctrl-btn" id="btn-p2-ultimate" data-player="p2" data-action="ultimate">SHIFT</button></div>
+                    <button class="reset-btn ui-btn" data-reset="p2">RESET P2</button>
+                </div>
+            </div>
+            <button id="close-controls-btn" class="primary-engage-btn ui-btn" style="margin-top: 20px;">SAVE &amp; CLOSE</button>
+        </div>
     </div>
 
-    <script>
-        // --- COMPETITIVE PHYSICS CONSTANTS ---
-        const GRAVITY = 1.0;
-        const TERMINAL_VELOCITY = 14;
-        const MOVE_SPEED = 12;
-        const MOVE_ACCEL = 1.4;
-        const MOVE_DECEL = 0.7;
-        const JUMP_POWER = -17;
-        const DASH_SPEED = 33;
-        const DASH_DURATION = 6;
-        const ATTACK_DURATION = 15;
-        const MAX_HEALTH = 1000;
-        const BASE_DMG = 20;
-        const ULT_DMG = 230;
-        const BEAM_GROW_SPEED = 25;
-        const BEAM_MAX_LENGTH = 1200;
-
-        // --- DATABASE ---
-        const CHARACTERS = {
-            goku: { name: 'Goku', color: '#ff6600', sec: '#0033cc', hair: 'black', skin: '#ffe0bd', type: 'brawler', projType: 'beam', projColor: '#00ffff', special: 'Kamehameha', sfx: 'beam', meleeSfx: 'hit' },
-            vegeta: { name: 'Vegeta', color: '#2255ff', sec: '#e6e6e6', hair: 'black', skin: '#ffe0bd', type: 'brawler', projType: 'beam', projColor: '#ffcc00', special: 'Final Flash', sfx: 'beam', meleeSfx: 'hit' },
-            naruto: { name: 'Naruto', color: '#ff7700', sec: '#111', hair: '#ffcc00', skin: '#ffdbac', type: 'ninja', projType: 'shuriken', projColor: '#0088ff', special: 'Rasenshuriken', sfx: 'wind', meleeSfx: 'hit' },
-            sasuke: { name: 'Sasuke', color: '#e6e6e6', sec: '#111', hair: '#1a1a24', skin: '#f1c27d', type: 'ninja', projType: 'fire', projColor: '#ff4400', special: 'Fireball', sfx: 'fire', meleeSfx: 'hit' },
-            luffy: { name: 'Luffy', color: '#cc0000', sec: '#0044cc', hair: 'black', skin: '#e0ac69', type: 'stretchy', projType: 'fist', projColor: '#ffbb77', special: 'Gum-Gum Bazooka', sfx: 'impact', meleeSfx: 'hit' },
-            zoro: { name: 'Zoro', color: '#ffffff', sec: '#006622', hair: '#00cc44', skin: '#d2a679', type: 'sword', projType: 'slash', projColor: '#00ff44', special: 'Pound Phoenix', sfx: 'wind', meleeSfx: 'sword' },
-            tanjiro: { name: 'Tanjiro', color: '#00cc66', sec: '#111', hair: '#660000', skin: '#ffdbac', type: 'sword', projType: 'water', projColor: '#0066ff', special: 'Water Dragon', sfx: 'water', meleeSfx: 'sword' },
-            muzan: { name: 'Muzan', color: '#111', sec: '#e6e6e6', hair: '#111', skin: '#f5f5f5', type: 'whip', projType: 'whip', projColor: '#cc0000', special: 'Demon Whips', sfx: 'slash', meleeSfx: 'slash' },
-            gojo: { name: 'Gojo', color: '#1a1a1a', sec: '#111', hair: '#ffffff', skin: '#ffe0bd', type: 'brawler', projType: 'hollow', projColor: '#9900ff', special: 'Hollow Purple', sfx: 'magic', meleeSfx: 'hit' },
-            sukuna: { name: 'Sukuna', color: '#f0f0f0', sec: '#111', hair: '#ff99cc', skin: '#eebbb4', type: 'brawler', projType: 'cleave', projColor: '#ff3333', special: 'Cleave', sfx: 'slash', meleeSfx: 'slash' },
-            deku: { name: 'Deku', color: '#009966', sec: '#111', hair: '#006644', skin: '#ffe0bd', type: 'brawler', projType: 'smash', projColor: '#ccffcc', special: 'Detroit Smash', sfx: 'explosion', meleeSfx: 'heavy_hit' },
-            bakugo: { name: 'Bakugo', color: '#111', sec: '#ff6600', hair: '#ffcc66', skin: '#ffe0bd', type: 'brawler', projType: 'explosion', projColor: '#ffaa00', special: 'Howitzer Impact', sfx: 'explosion', meleeSfx: 'explosion' }
-        };
-
-        const MAPS = {
-            tournament: { name: 'Tournament', bg1: '#4da6ff', bg2: '#e6f2ff', floor: '#d4c08c', line: '#8c7335', accent: '#4da6ff', platforms: [], hazards: [] },
-            ruins: { name: 'Sky Ruins', bg1: '#1a1a2e', bg2: '#16213e', floor: '#4a4e69', line: '#22223b', accent: '#8b9bb4', platforms: [{ x: 200, y: 500, w: 200 }, { x: 880, y: 500, w: 200 }, { x: 540, y: 300, w: 200 }], hazards: [] },
-            volcano: { name: 'Volcano Core', bg1: '#3a0000', bg2: '#000000', floor: '#2a2a2a', line: '#111', accent: '#ff4400', platforms: [], hazards: [{ x: 440, y: 670, w: 400, h: 50, color: '#ff0000', type: 'lava' }] },
-            castle: { name: 'Infinity Castle', bg1: '#2e1c10', bg2: '#000', floor: '#5c3a21', line: '#111', accent: '#ffaa00', platforms: [{ x: 100, y: 350, w: 250 }, { x: 930, y: 500, w: 250 }, { x: 565, y: 220, w: 150 }], hazards: [] },
-            shibuya: { name: 'Shibuya Night', bg1: '#111', bg2: '#2a0033', floor: '#333', line: '#ffff00', accent: '#ff00ff', platforms: [], hazards: [] },
-            ua: { name: 'U.A. Stadium', bg1: '#e6f7ff', bg2: '#fff', floor: '#d9d9d9', line: '#0055ff', accent: '#0055ff', platforms: [{ x: 390, y: 450, w: 500 }], hazards: [] },
-            leaf: { name: 'Hidden Leaf Village', bg1: '#66ccff', bg2: '#cce6ff', floor: '#a0522d', line: '#3e2723', accent: '#339933', platforms: [{ x: 150, y: 400, w: 150 }, { x: 750, y: 300, w: 200 }], hazards: [] },
-            namek: { name: 'Planet Namek', bg1: '#adebad', bg2: '#33cc33', floor: '#145214', line: '#0a290a', accent: '#00e600', platforms: [], hazards: [] }
-        };
-
-        // --- GAME STATE ---
-        let menuState = 'mode';
-        let isVersusCPU = false;
-        let cpuDifficulty = 'medium';
-        let selectedTime = 90;
-
-        let p1Choice = null; let p2Choice = null; let mapChoice = null;
-
-        const modeSelectDiv = document.getElementById('mode-select-container');
-        const diffSelectDiv = document.getElementById('diff-select');
-        const charRosterDiv = document.getElementById('char-roster');
-        const mapRosterDiv = document.getElementById('map-roster');
-        const statusText = document.getElementById('menu-status');
-        const startBtn = document.getElementById('start-btn');
-        const backBtn = document.getElementById('back-btn');
-        const announcer = document.getElementById('announcer');
-
-        // Build UI
-        Object.keys(CHARACTERS).forEach(key => {
-            const char = CHARACTERS[key]; const card = document.createElement('div'); card.className = 'char-card ui-btn';
-            card.innerHTML = `<span style="color:#fff; text-shadow: 0 0 10px ${char.projColor}, 0 0 20px ${char.projColor}; font-size: 20px;">${char.name}</span><span style="font-size: 11px; color: #ccc; margin-top: 5px;">${char.special}</span>`;
-            card.onclick = () => selectCharacter(key, card); charRosterDiv.appendChild(card);
-        });
-        Object.keys(MAPS).forEach(key => {
-            const map = MAPS[key]; const card = document.createElement('div'); card.className = 'map-card ui-btn';
-            card.innerHTML = `<span style="color:#fff; text-shadow: 0 0 10px ${map.accent}, 0 0 20px ${map.accent}; font-size: 22px;">${map.name}</span><span style="font-size: 12px; color: #aaa; margin-top: 8px;">${map.desc}</span>`;
-            card.onclick = () => selectMap(key, card); mapRosterDiv.appendChild(card);
-        });
-
-        // --- AUDIO ENGINE ---
-        const AudioContext = window.AudioContext || window.webkitAudioContext; let audioCtx;
-        let noiseBuffer; let bgmOscillators = []; let isBgmPlaying = false; let menuBgmOscillators = []; let isMenuBgmPlaying = false;
-
-        function unlockGame() {
-            document.getElementById('unlock-screen').style.display = 'none';
-            document.getElementById('menu-screen').style.display = 'flex';
-            initAudio();
-            playUISound('click');
-            startMenuBGM();
-
-            // Attach UI sounds to all buttons
-            document.querySelectorAll('.ui-btn').forEach(btn => {
-                btn.addEventListener('mouseenter', () => playUISound('hover'));
-                if (!btn.onclick) btn.addEventListener('click', () => playUISound('click')); // Don't override existing
-            });
-        }
-
-        const MIX = 'https://assets.mixkit.co/active_storage/sfx/';
-
-        const sfxUrls = {
-            'hit': MIX + '2047/2047-preview.mp3',
-            'sword': MIX + '2790/2790-preview.mp3',
-            'heavy_hit': MIX + '1704/1704-preview.mp3',
-            'beam': MIX + '1287/1287-preview.mp3',
-            'fire': MIX + '2653/2653-preview.mp3',
-            'water': MIX + '1311/1311-preview.mp3',
-            'shuriken': MIX + '1491/1491-preview.mp3',
-            'announce': MIX + '253/253-preview.mp3',
-            'jump': MIX + '2043/2043-preview.mp3',
-            'ui': MIX + '2578/2578-preview.mp3',
-            'explosion': MIX + '1704/1704-preview.mp3'
-        };
-        const sfxCache = {};
-
-        function initAudio() {
-            if (!audioCtx) {
-                audioCtx = new AudioContext();
-                const bufferSize = audioCtx.sampleRate * 2.0; noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-                const output = noiseBuffer.getChannelData(0); for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
-                // Preload all SFX
-                for (let key in sfxUrls) {
-                    sfxCache[key] = new Audio(sfxUrls[key]);
-                    sfxCache[key].preload = 'auto';
-                }
-            }
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-        }
-
-        function playUISound(type) {
-            if (isMuted || !sfxCache['ui']) return;
-            const sound = sfxCache['ui'].cloneNode();
-            sound.volume = 0.25;
-            sound.play().catch(e => { });
-        }
-
-        function playSound(type) {
-            if (isMuted) return;
-            // Route each type to the best matching sound
-            let key = 'hit';
-            if (type === 'heavy_hit') key = 'heavy_hit';
-            else if (type === 'sword') key = 'sword';
-            else if (type === 'beam' || type === 'magic' || type === 'charge') key = 'beam';
-            else if (type === 'fire') key = 'fire';
-            else if (type === 'water') key = 'water';
-            else if (['shuriken', 'slash', 'cleave', 'whip'].includes(type)) key = 'shuriken';
-            else if (['explosion', 'hollow', 'smash'].includes(type)) key = 'explosion';
-            else if (['fist'].includes(type)) key = 'hit';
-            else if (type === 'dash' || type === 'jump') key = 'jump';
-            else if (type === 'announce' || type === 'fight') key = 'announce';
-            else if (type === 'block') key = 'ui';
-
-            if (sfxCache[key]) {
-                const sound = sfxCache[key].cloneNode();
-                sound.volume = (key === 'heavy_hit' || key === 'explosion') ? 0.55 : (key === 'beam' || key === 'fire') ? 0.35 : 0.4;
-                sound.play().catch(e => { });
-            }
-        }
-
-        function startMenuBGM() {
-            if (isMenuBgmPlaying || !audioCtx || isMuted) return;
-            isMenuBgmPlaying = true; let noteTime = audioCtx.currentTime + 0.1;
-            const notes = [32.70, 36.71, 41.20, 36.71]; let step = 0; // Dark brooding synth
-            function schedule() {
-                if (!isMenuBgmPlaying) return;
-                while (noteTime < audioCtx.currentTime + 0.2) {
-                    const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
-                    const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 400;
-                    osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-                    osc.type = 'sawtooth'; osc.frequency.value = notes[step % 4] * 2;
-                    gain.gain.setValueAtTime(0.1, noteTime); gain.gain.exponentialRampToValueAtTime(0.01, noteTime + 0.4);
-                    osc.start(noteTime); osc.stop(noteTime + 0.4); menuBgmOscillators.push(osc);
-                    step++; noteTime += 0.4;
-                } setTimeout(schedule, 100);
-            } schedule();
-        }
-        function stopMenuBGM() { isMenuBgmPlaying = false; menuBgmOscillators.forEach(o => { try { o.stop() } catch (e) { } }); menuBgmOscillators = []; }
-
-        function startBGM() {
-            if (isBgmPlaying || !audioCtx || isMuted) return;
-            isBgmPlaying = true; let noteTime = audioCtx.currentTime + 0.1;
-            const notes = [41.20, 41.20, 49.00, 55.00, 41.20, 58.27, 49.00, 65.41]; let step = 0;
-            function schedule() {
-                if (!isBgmPlaying) return;
-                while (noteTime < audioCtx.currentTime + 0.1) {
-                    const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
-                    const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 800;
-                    osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-                    osc.type = 'square'; osc.frequency.value = notes[step % 8];
-                    gain.gain.setValueAtTime(0.15, noteTime); gain.gain.exponentialRampToValueAtTime(0.01, noteTime + 0.1);
-                    osc.start(noteTime); osc.stop(noteTime + 0.1); bgmOscillators.push(osc);
-                    if (step % 2 === 0 && noiseBuffer) {
-                        const hat = audioCtx.createBufferSource(); hat.buffer = noiseBuffer; const hGain = audioCtx.createGain(); hat.connect(hGain); hGain.connect(audioCtx.destination);
-                        hGain.gain.setValueAtTime(0.1, noteTime); hGain.gain.exponentialRampToValueAtTime(0.01, noteTime + 0.05); hat.start(noteTime); hat.stop(noteTime + 0.05);
-                    }
-                    step++; noteTime += 0.13; // Good battle tempo
-                } setTimeout(schedule, 20);
-            } schedule();
-        }
-        function stopBGM() { isBgmPlaying = false; bgmOscillators.forEach(o => { try { o.stop() } catch (e) { } }); bgmOscillators = []; }
-
-        // --- MENU NAVIGATION ---
-        function adjustTime(amount) {
-            selectedTime += amount;
-            if (selectedTime < 30) selectedTime = 30; if (selectedTime > 300) selectedTime = 300;
-            document.getElementById('time-display').innerText = `${selectedTime} SEC`;
-        }
-
-        function goToMenu(state) {
-            menuState = state;
-            modeSelectDiv.style.display = state === 'mode' ? 'block' : 'none';
-            diffSelectDiv.style.display = state === 'diff' ? 'flex' : 'none';
-            charRosterDiv.style.display = state === 'char' ? 'grid' : 'none';
-            mapRosterDiv.style.display = state === 'map' ? 'grid' : 'none';
-            backBtn.style.display = state === 'mode' ? 'none' : 'block';
-            startBtn.style.display = "none";
-
-            if (state === 'mode') { statusText.innerText = "SELECT GAME MODE"; statusText.style.color = "#fff"; statusText.style.textShadow = "0 0 15px #fff"; }
-            else if (state === 'diff') { statusText.innerText = "SELECT CPU DIFFICULTY"; statusText.style.color = "#ffaa00"; statusText.style.textShadow = "0 0 15px #ffaa00"; }
-            else if (state === 'char') {
-                if (!p1Choice) { statusText.innerText = "PLAYER 1: SELECT FIGHTER"; statusText.style.color = "#00ffff"; statusText.style.textShadow = "0 0 15px #00ffff"; }
-                else if (!p2Choice) { statusText.innerText = isVersusCPU ? "SELECT CPU FIGHTER" : "PLAYER 2: SELECT FIGHTER"; statusText.style.color = "#ff0055"; statusText.style.textShadow = "0 0 15px #ff0055"; }
-            }
-            else if (state === 'map') { statusText.innerText = "SELECT ARENA"; statusText.style.color = "#ffaa00"; statusText.style.textShadow = "0 0 15px #ffaa00"; if (mapChoice) startBtn.style.display = "block"; }
-        }
-
-        backBtn.onclick = () => {
-            playUISound('click');
-            if (menuState === 'diff') { goToMenu('mode'); }
-            else if (menuState === 'char') {
-                if (p2Choice) { p2Choice = null; document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected-p2')); goToMenu('char'); }
-                else if (p1Choice) { p1Choice = null; document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected-p1')); goToMenu('char'); }
-                else { goToMenu(isVersusCPU ? 'diff' : 'mode'); }
-            }
-            else if (menuState === 'map') { mapChoice = null; document.querySelectorAll('.map-card').forEach(c => c.classList.remove('selected-map')); goToMenu('char'); }
-        };
-
-        function selectMode(cpuMode) {
-            isVersusCPU = cpuMode;
-            if (isVersusCPU) { updateControlsText(); goToMenu('diff'); }
-            else { goToMenu('char'); updateControlsText(); }
-        }
-        function selectDiff(diff) { playUISound('click'); cpuDifficulty = diff; goToMenu('char'); }
-        function selectCharacter(key, card) {
-            playUISound('click');
-            if (!p1Choice) { p1Choice = key; card.classList.add('selected-p1'); goToMenu('char'); }
-            else if (!p2Choice && key !== p1Choice) { p2Choice = key; card.classList.add('selected-p2'); goToMenu('map'); }
-        }
-        function selectMap(key, card) {
-            playUISound('click');
-            document.querySelectorAll('.map-card').forEach(c => c.classList.remove('selected-map'));
-            mapChoice = key; card.classList.add('selected-map'); goToMenu('map');
-        }
-        function launchMatch() {
-            playUISound('click'); stopMenuBGM();
-            document.getElementById('menu-screen').style.display = 'none'; document.getElementById('game-container').style.display = 'inline-block';
-            document.getElementById('controls-hint').style.display = 'block'; document.getElementById('p1-name').innerText = CHARACTERS[p1Choice].name; document.getElementById('p2-name').innerText = CHARACTERS[p2Choice].name; startGame();
-        }
-
-        // --- VISUAL EFFECTS ---
-        const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d');
-        let screenShake = 0; let globalHitStop = 0; let impactFrames = 0; let animationId;
-        let isMuted = localStorage.getItem('animeClash_muted') === 'true';
-        let isPaused = false;
-
-        function toggleMute() {
-            isMuted = !isMuted;
-            localStorage.setItem('animeClash_muted', isMuted);
-            document.getElementById('mute-btn').innerText = isMuted ? '🔇' : '🔊';
-            if (isMuted) {
-                stopBGM(); stopMenuBGM();
-            } else {
-                if (document.getElementById('menu-screen').style.display !== 'none' || !matchStarted) startMenuBGM();
-                else if (matchStarted && !isGameOver) startBGM();
-                initAudio(); // Initialize audio context on first interaction if needed
-            }
-        }
-        window.addEventListener('DOMContentLoaded', () => { document.getElementById('mute-btn').innerText = isMuted ? '🔇' : '🔊'; });
-
-        let player1, player2; let currentMapData; let matchTime = 60; let timerId; let isGameOver = false; let matchStarted = false;
-        let cinematicTimer = 0; let cinematicTarget = null; let camZoom = 1; let camX = 0; let camY = 0;
-
-        class Particle {
-            constructor(x, y, vx, vy, color, lifeSpan) { this.x = x; this.y = y; this.vx = vx; this.vy = vy; this.color = color; this.life = lifeSpan; this.maxLife = lifeSpan; this.size = Math.random() * 8 + 3; }
-            draw() { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = this.life / this.maxLife; ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
-            update() { this.draw(); this.x += this.vx; this.y += this.vy; this.vy += 0.5; this.size *= 0.9; this.life--; }
-        }
-        const particles = [];
-
-        class Ripple {
-            constructor(x, y, color) { this.x = x; this.y = y; this.r = 10; this.color = color; this.life = 1.0; }
-            draw() { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2); ctx.strokeStyle = `rgba(255,255,255,${this.life})`; ctx.lineWidth = 15 * this.life; ctx.stroke(); ctx.restore(); }
-            update() { this.draw(); this.r += 30; this.life -= 0.15; }
-        }
-        const ripples = [];
-
-        class HitSpark {
-            constructor(x, y, color, isBlock = false, isSlash = false) { this.x = x; this.y = y; this.color = isBlock ? '#00ff44' : color; this.life = 1.0; this.rotation = Math.random() * Math.PI * 2; this.isBlock = isBlock; this.isSlash = isSlash; }
-            draw() {
-                ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rotation); ctx.globalAlpha = this.life; ctx.fillStyle = this.color;
-                const size = (this.isBlock ? 40 : 80) * this.life; ctx.beginPath();
-                if (this.isSlash) { ctx.ellipse(0, 0, size, size / 4, 0, 0, Math.PI * 2); }
-                else if (this.isBlock) { for (let i = 0; i < 6; i++) ctx.lineTo(size * Math.cos(i * Math.PI / 3), size * Math.sin(i * Math.PI / 3)); }
-                else { ctx.moveTo(0, -size); ctx.lineTo(10, -10); ctx.lineTo(size, 0); ctx.lineTo(10, 10); ctx.lineTo(0, size); ctx.lineTo(-10, 10); ctx.lineTo(-size, 0); ctx.lineTo(-10, -10); }
-                ctx.closePath(); ctx.fill(); ctx.fillStyle = 'white'; ctx.beginPath(); ctx.arc(0, 0, 15 * this.life, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-            }
-            update() { this.draw(); this.life -= 0.15; }
-        }
-        const sparks = [];
-
-        class Projectile {
-            constructor({ position, velocity, charData, owner, ownerRef }) {
-                this.position = position; this.velocity = velocity; this.data = charData; this.owner = owner; this.ownerRef = ownerRef;
-                this.markedForDeletion = false; this.rotation = 0;
-                this.direction = velocity.x > 0 ? 1 : -1;
-                this.originX = position.x; // Where beam starts
-                this.currentLength = 0; // Beam grows from 0
-                this.stoppedAt = null; // X position where beam stops on hit
-                this.isClashing = false; this.clashTimer = 0;
-                let type = this.data.projType;
-                if (type === 'beam' || type === 'fist' || type === 'smash' || type === 'whip') { this.width = 60; this.height = 80; }
-                else if (type === 'shuriken') { this.width = 120; this.height = 120; }
-                else if (type === 'hollow' || type === 'explosion') { this.width = 200; this.height = 200; }
-                else { this.width = 140; this.height = 140; }
-            }
-            draw() {
-                ctx.save();
-                let type = this.data.projType;
-                // ALL types use the unified originX → tipX coordinate system
-                let tipX = this.originX + this.direction * this.currentLength;
-                let beamY = this.position.y + this.height / 2;
-                let startX = this.originX;
-                let len = this.currentLength;
-
-                ctx.globalCompositeOperation = 'lighter'; ctx.shadowBlur = 40; ctx.shadowColor = this.data.projColor;
-
-                // Trailing particles for ALL types
-                if (len > 30 && !this.isClashing && Math.random() < 0.5) {
-                    particles.push(new Particle(tipX, beamY, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, this.data.projColor, 8 + Math.random() * 6));
-                }
-
-                // Update hit box to cover the full beam length for ALL types
-                this.position.x = this.direction === 1 ? startX : tipX;
-                this.width = Math.max(len, 10);
-
-                if (type === 'beam') {
-                    let bH = this.height - 20;
-                    let drawX = this.direction === 1 ? startX : tipX;
-                    ctx.fillStyle = this.data.projColor;
-                    ctx.fillRect(drawX, beamY - bH / 2, len, bH);
-                    ctx.fillStyle = 'white';
-                    ctx.fillRect(drawX + len * 0.1, beamY - bH / 4, len * 0.8, bH / 2);
-                    ctx.beginPath(); ctx.arc(tipX, beamY, 40 + Math.sin(Date.now() * 0.05) * 8, 0, Math.PI * 2); ctx.fill();
-                    ctx.strokeStyle = 'white'; ctx.lineWidth = 2;
-                    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(tipX, beamY); ctx.lineTo(tipX + (Math.random() - 0.5) * 80, beamY + (Math.random() - 0.5) * 80); ctx.stroke(); }
-                }
-                else if (type === 'fist') {
-                    let drawX = this.direction === 1 ? startX : tipX;
-                    ctx.globalCompositeOperation = 'source-over';
-                    ctx.fillStyle = '#ffe0bd';
-                    ctx.fillRect(drawX, beamY - 25, len, 16); ctx.fillRect(drawX, beamY + 10, len, 16);
-                    ctx.fillStyle = '#f1c27d'; ctx.beginPath(); ctx.arc(tipX, beamY - 18, 35, 0, Math.PI * 2); ctx.fill();
-                    ctx.beginPath(); ctx.arc(tipX, beamY + 18, 35, 0, Math.PI * 2); ctx.fill();
-                }
-                else if (type === 'whip') {
-                    ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#cc0000';
-                    let drawX = this.direction === 1 ? startX : tipX;
-                    ctx.fillRect(drawX, beamY - 8, len, 16);
-                    let spikes = Math.floor(len / 60);
-                    for (let i = 0; i < spikes; i++) { let sx = drawX + i * 60; ctx.beginPath(); ctx.moveTo(sx, beamY - 8); ctx.lineTo(sx - 15, beamY - 45); ctx.lineTo(sx + 15, beamY - 8); ctx.fill(); }
-                }
-                else if (type === 'smash') {
-                    let drawX = this.direction === 1 ? startX : tipX;
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-                    ctx.beginPath();
-                    ctx.moveTo(tipX, beamY - 60); ctx.lineTo(tipX, beamY + 60);
-                    ctx.lineTo(drawX, beamY + 20); ctx.lineTo(drawX, beamY - 20);
-                    ctx.closePath(); ctx.fill();
-                    ctx.strokeStyle = '#00ffcc'; ctx.lineWidth = 8; ctx.stroke();
-                }
-                else if (type === 'shuriken') {
-                    // Wind trail from source
-                    let drawX = this.direction === 1 ? startX : tipX;
-                    ctx.fillStyle = this.data.projColor; ctx.globalAlpha = 0.2;
-                    ctx.fillRect(drawX, beamY - 12, len, 24); ctx.globalAlpha = 1;
-                    // Spinning shuriken at tip
-                    ctx.save(); ctx.translate(tipX, beamY); this.rotation += 0.3; ctx.rotate(this.rotation);
-                    ctx.fillStyle = '#00ffff'; ctx.beginPath(); ctx.arc(0, 0, 35, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = 'white'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = 'rgba(0, 200, 255, 0.9)'; for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(25, -90); ctx.lineTo(-25, -90); ctx.fill(); }
-                    ctx.restore();
-                }
-                else if (type === 'fire') {
-                    // Fire trail from source
-                    let drawX = this.direction === 1 ? startX : tipX;
-                    ctx.fillStyle = this.data.projColor; ctx.globalAlpha = 0.15;
-                    ctx.fillRect(drawX, beamY - 18, len, 36); ctx.globalAlpha = 1;
-                    // Fireball at tip
-                    ctx.save(); ctx.translate(tipX, beamY);
-                    let grad = ctx.createRadialGradient(0, 0, 5, 0, 0, 60); grad.addColorStop(0, 'white'); grad.addColorStop(0.3, '#ffaa00'); grad.addColorStop(1, '#ff0000');
-                    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, 60, 0, Math.PI * 2); ctx.fill();
-                    ctx.restore();
-                }
-                else if (type === 'slash') {
-                    // Green energy trail
-                    let drawX = this.direction === 1 ? startX : tipX;
-                    ctx.fillStyle = this.data.projColor; ctx.globalAlpha = 0.2;
-                    ctx.fillRect(drawX, beamY - 15, len, 30); ctx.globalAlpha = 1;
-                    // Slash crescent at tip
-                    ctx.save(); ctx.translate(tipX, beamY); ctx.scale(this.direction, 1);
-                    ctx.fillStyle = this.data.projColor; ctx.beginPath(); ctx.ellipse(10, 0, 50, 120, 0, -Math.PI / 2, Math.PI / 2); ctx.lineTo(-50, 0); ctx.fill();
-                    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(15, 0, 20, 80, 0, -Math.PI / 2, Math.PI / 2); ctx.fill();
-                    ctx.restore();
-                }
-                else if (type === 'water') {
-                    // Water stream trail
-                    ctx.strokeStyle = '#0066ff'; ctx.lineWidth = 20; ctx.globalAlpha = 0.35; ctx.beginPath();
-                    let segs = 12;
-                    for (let i = 0; i <= segs; i++) {
-                        let sx = startX + (tipX - startX) * (i / segs);
-                        let sy = beamY + Math.sin(i * 1.2 + Date.now() * 0.008) * 18;
-                        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-                    } ctx.stroke(); ctx.globalAlpha = 1;
-                    // Water sphere at tip
-                    ctx.save(); ctx.translate(tipX, beamY);
-                    ctx.fillStyle = 'rgba(0, 150, 255, 0.9)'; ctx.beginPath(); ctx.arc(0, Math.sin(Date.now() * 0.03) * 15, 60, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(20, Math.sin(Date.now() * 0.03) * 15 - 15, 15, 0, Math.PI * 2); ctx.fill();
-                    ctx.restore();
-                }
-                else if (type === 'hollow') {
-                    // Purple void trail
-                    let drawX = this.direction === 1 ? startX : tipX;
-                    ctx.fillStyle = '#330066'; ctx.globalAlpha = 0.25;
-                    ctx.fillRect(drawX, beamY - 25, len, 50); ctx.globalAlpha = 1;
-                    // Hollow Purple sphere at tip
-                    ctx.save(); ctx.translate(tipX, beamY);
-                    ctx.fillStyle = '#330066'; ctx.beginPath(); ctx.arc(0, 0, 90, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = '#9900ff'; ctx.beginPath(); ctx.arc(0, 0, 70, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
-                    ctx.strokeStyle = 'white'; ctx.lineWidth = 2; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo((Math.random() - 0.5) * 200, (Math.random() - 0.5) * 200); ctx.lineTo(0, 0); ctx.stroke(); }
-                    ctx.restore();
-                }
-                else if (type === 'cleave') {
-                    // Red slash trail
-                    let drawX = this.direction === 1 ? startX : tipX;
-                    ctx.fillStyle = this.data.projColor; ctx.globalAlpha = 0.2;
-                    ctx.fillRect(drawX, beamY - 15, len, 30); ctx.globalAlpha = 1;
-                    // Crossed cleave at tip
-                    ctx.save(); ctx.translate(tipX, beamY); this.rotation += 0.25; ctx.rotate(this.rotation);
-                    ctx.fillStyle = 'rgba(255, 50, 50, 0.9)'; ctx.fillRect(-40, -120, 15, 240); ctx.rotate(Math.PI / 3); ctx.fillRect(-20, -120, 15, 240);
-                    ctx.restore();
-                }
-                else if (type === 'explosion') {
-                    // Explosion fire trail
-                    let drawX = this.direction === 1 ? startX : tipX;
-                    ctx.fillStyle = '#ffaa00'; ctx.globalAlpha = 0.15;
-                    ctx.fillRect(drawX, beamY - 20, len, 40); ctx.globalAlpha = 1;
-                    // Expanding fireball at tip
-                    ctx.save(); ctx.translate(tipX, beamY);
-                    let s = 90 + Math.sin(Date.now() * 0.08) * 30;
-                    ctx.fillStyle = '#ff4400'; ctx.beginPath(); ctx.arc(0, 0, s, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = '#ffaa00'; ctx.beginPath(); ctx.arc(0, 0, s * 0.6, 0, Math.PI * 2); ctx.fill();
-                    if (Math.random() < 0.3) particles.push(new Particle(tipX, beamY, (Math.random() - 0.5) * 30, (Math.random() - 0.5) * 30, '#ffaa00', 15));
-                    ctx.restore();
-                }
-                ctx.restore();
-            }
-            update() {
-                // UNIFIED: All projTypes grow from origin like beams
-                if (!this.isClashing && this.stoppedAt === null) {
-                    this.currentLength += BEAM_GROW_SPEED;
-                    if (this.currentLength > BEAM_MAX_LENGTH) {
-                        this.currentLength = BEAM_MAX_LENGTH;
-                        this.markedForDeletion = true;
-                    }
-                } else if (this.isClashing) {
-                    this.clashTimer++;
-                    // Clash explosion burst at the end
-                    if (this.clashTimer > 50) {
-                        this.markedForDeletion = true;
-                        let tipX = this.originX + this.direction * this.currentLength;
-                        let tipY = this.position.y + this.height / 2;
-                        ripples.push(new Ripple(tipX, tipY, this.data.projColor));
-                        for (let i = 0; i < 15; i++) particles.push(new Particle(tipX, tipY, (Math.random() - 0.5) * 30, (Math.random() - 0.5) * 30, this.data.projColor, 15));
-                    }
-                } else if (this.stoppedAt !== null) {
-                    this.clashTimer++;
-                    if (this.clashTimer > 20) this.markedForDeletion = true;
-                }
-                this.draw();
-            }
-        }
-        const projectiles = [];
-
-        // --- CHARACTER ENGINE ---
-        class Fighter {
-            constructor({ position, charKey, facing, isP1 }) {
-                this.position = position; this.velocity = { x: 0, y: 0 }; this.width = 50; this.height = 140;
-                this.charKey = charKey; this.data = CHARACTERS[charKey]; this.facing = facing; this.isP1 = isP1; this.lastKey = '';
-                this.attackBox = { offset: { x: 0, y: 0 }, width: this.data.type === 'stretchy' ? 200 : (this.data.type === 'sword' ? 140 : 100), height: 60 };
-
-                this.isAttacking = false; this.attackFrames = 0; this.hasHit = false;
-                this.isShooting = false; this.shootAnimationTimer = 0; this.isBlocking = false;
-                this.jumps = 0; this.canAirDash = true; this.isDashing = false; this.dashTimer = 0; this.trailHistory = [];
-                this.isJumpHeld = false; // For variable jump height
-
-                // Knockdown system
-                this.isKnockedDown = false; this.knockdownTimer = 0; this.tumbleRotation = 0;
-                // Landing squash
-                this.landSquash = 0; this.wasInAir = false;
-                // Hit vibration
-                this.vibrateTimer = 0;
-
-                this.health = MAX_HEALTH; this.energy = 0; this.hitStunTimer = 0; this.hitFlashTimer = 0;
-                this.isBeamPushed = false; this.beamPushDirection = 1; this.blockBroken = false;
-                this.comboCount = 0; this.comboTimer = 0;
-            }
-
-            addEnergy(amount) { this.energy += amount; if (this.energy > 100) this.energy = 100; document.getElementById(this.isP1 ? 'p1-energy' : 'p2-energy').style.width = this.energy + '%'; }
-
-            takeHit(damage, direction, isHeavy = false, isHazard = false, soundType = null) {
-                if (this.isBlocking && !this.blockBroken && direction !== this.facing && !isHazard) {
-                    this.health -= damage * 0.1; this.velocity.x = direction * (isHeavy ? 15 : 6); this.velocity.y = 0; this.addEnergy(5); playSound('block');
-                    ripples.push(new Ripple(this.position.x + 25, this.position.y + 50, '#00ff44')); globalHitStop = 3;
-                } else {
-                    if (this.isBlocking && direction === this.facing && !isHazard) {
-                        this.blockBroken = true; this.isBlocking = false;
-                        screenShake = 15; playSound('heavy_hit');
-                        sparks.push(new HitSpark(this.position.x + 25, this.position.y + 50, '#ff0000', true));
-                    }
-                    // Combo Scaling Calculation
-                    let attacker = this.isP1 ? player2 : player1;
-                    let scaledDamage = damage * Math.pow(0.85, attacker.comboCount);
-                    if (scaledDamage < 2) scaledDamage = 2; // Minimum chip damage
-
-                    this.health -= scaledDamage; this.hitStunTimer = isHeavy ? 20 : 10;
-                    this.isAttacking = false; this.attackFrames = 0; this.isShooting = false; this.isDashing = false; this.addEnergy(10);
-                    this.jumps = 2; this.vibrateTimer = isHeavy ? 12 : 5;
-
-                    this.velocity.x = direction * (isHeavy ? 28 : 10); this.velocity.y = isHeavy ? -10 : -5;
-
-                    // Knockdown on heavy hits
-                    if (isHeavy && !isHazard) {
-                        this.isKnockedDown = true; this.knockdownTimer = 28; this.tumbleRotation = 0;
-                    }
-
-                    const finalSound = soundType || (isHeavy ? 'heavy_hit' : 'hit');
-                    if (isHazard) { playSound('hit'); globalHitStop = 6; this.velocity.y = -14; }
-                    else if (isHeavy) { playSound(finalSound); screenShake = 35; globalHitStop = 12; impactFrames = 3; }
-                    else { playSound(finalSound); globalHitStop = 3; }
-
-                    attacker.comboCount++; attacker.comboTimer = 80;
-
-                    let isSlash = attacker.data.type === 'sword' && !isHeavy;
-                    sparks.push(new HitSpark(this.position.x + 25, this.position.y + 50, isHeavy ? this.data.projColor : (isHazard ? '#ff4400' : '#ffcc00'), false, isSlash));
-                    ripples.push(new Ripple(this.position.x + 25, this.position.y + 50, isHeavy ? this.data.projColor : '#fff'));
-                    for (let i = 0; i < (isHeavy ? 25 : 10); i++) particles.push(new Particle(this.position.x + 25, this.position.y + 50, direction * (Math.random() * 20 + 5), (Math.random() - 0.5) * 20, isHeavy ? this.data.projColor : '#fff', Math.random() * 15 + 5));
-                }
-                if (this.health < 0) this.health = 0;
-                document.getElementById(this.isP1 ? 'p1-health' : 'p2-health').style.width = (this.health / MAX_HEALTH * 100) + '%';
-            }
-
-            drawSprite(x, y, facingOverride, alpha, isHitOverride) {
-                ctx.save(); ctx.globalAlpha = alpha;
-                // 3-phase attack: windup (0-0.3), swing (0.3-0.6), recovery (0.6-1.0)
-                let attackProgress = this.isAttacking ? (ATTACK_DURATION - this.attackFrames) / ATTACK_DURATION : 0;
-                let attackAnim = 0;
-                if (this.isAttacking) {
-                    if (attackProgress < 0.3) attackAnim = -(attackProgress / 0.3) * 0.3; // Pull back
-                    else if (attackProgress < 0.6) attackAnim = ((attackProgress - 0.3) / 0.3); // Swing forward
-                    else attackAnim = 1.0 - ((attackProgress - 0.6) / 0.4); // Recovery
-                }
-
-                // Vibration on hitstun
-                let vibeX = 0, vibeY = 0;
-                if (this.vibrateTimer > 0 && alpha === 1) { vibeX = (Math.random() - 0.5) * 6; vibeY = (Math.random() - 0.5) * 4; }
-
-                // Landing squash
-                let squashX = 1, squashY = 1;
-                if (this.landSquash > 0 && alpha === 1) { squashY = 1 - this.landSquash * 0.15; squashX = 1 + this.landSquash * 0.1; }
-
-                ctx.translate(x + this.width / 2 + (Math.max(0, attackAnim) * 25 * facingOverride) + vibeX, y + vibeY);
-                if (facingOverride === -1) ctx.scale(-1, 1);
-                // Beam Push tilt
-                if (this.isBeamPushed) { ctx.rotate(this.beamPushDirection * 0.4); }
-                // Knockdown tumble rotation
-                if (this.isKnockedDown && alpha === 1) { ctx.rotate(this.tumbleRotation); }
-                else if (this.isAttacking && this.data.type !== 'stretchy') { ctx.rotate(Math.max(0, attackAnim) * 0.2); }
-                ctx.scale(squashX, squashY);
-                ctx.translate(-this.width / 2, 0);
-
-                let skin = isHitOverride ? 'white' : this.data.skin; let c1 = isHitOverride ? 'white' : this.data.color; let c2 = isHitOverride ? 'white' : this.data.sec; let hair = isHitOverride ? 'white' : this.data.hair;
-                let fHandX = 45; let fHandY = 60; let bHandX = 10; let bHandY = 60;
-
-                if (this.isAttacking) {
-                    if (this.data.type === 'stretchy') { fHandX += (attackAnim * 150); }
-                    else if (this.data.type === 'sword') { fHandX += (attackAnim * 40); fHandY -= (attackAnim * 40); }
-                    else { fHandX += (attackAnim * 50); }
-                } else if (this.isShooting) { fHandX = 60; bHandX = 50; } else if (this.isBlocking) { fHandX = 40; fHandY = 40; bHandX = 30; bHandY = 40; }
-
-                const drawArm = (sX, sY, hX, hY, color) => { ctx.strokeStyle = color; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(sX, sY); ctx.lineTo(hX, hY); ctx.stroke(); ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hX, hY, 8, 0, Math.PI * 2); ctx.fill(); };
-
-                if (this.isAttacking && attackAnim > 0.5) {
-                    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,255,255, ${attackAnim})`; ctx.lineWidth = 15; ctx.beginPath(); ctx.arc(25, 40, 70, -Math.PI / 4, Math.PI / 4); ctx.stroke(); ctx.restore();
-                }
-
-                drawArm(25, 40, bHandX, bHandY, c1);
-                if (this.data.type === 'sword' && this.charKey === 'zoro') { ctx.fillStyle = '#ccc'; ctx.fillRect(bHandX - 5, bHandY - 5, 50, 6); }
-
-                ctx.fillStyle = c1; ctx.fillRect(5, 30, 40, 50); ctx.fillStyle = c2; ctx.fillRect(5, 80, 40, 20); ctx.fillStyle = '#111'; ctx.fillRect(10, 100, 30, 40); ctx.fillStyle = skin; ctx.fillRect(10, 10, 30, 20);
-
-                if (this.charKey === 'goku') {
-                    ctx.fillStyle = c1; ctx.beginPath(); ctx.moveTo(5, 30); ctx.lineTo(45, 30); ctx.lineTo(35, 100); ctx.lineTo(15, 100); ctx.fill(); ctx.fillStyle = c2; ctx.fillRect(15, 30, 20, 20); ctx.fillRect(10, 90, 30, 10);
-                    ctx.fillStyle = c1; ctx.fillRect(5, 100, 15, 40); ctx.fillRect(30, 100, 15, 40); ctx.fillStyle = c2; ctx.fillRect(2, 125, 21, 15); ctx.fillRect(27, 125, 21, 15);
-                    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(0, 20); ctx.lineTo(-15, 5); ctx.lineTo(10, 0); ctx.lineTo(5, -20); ctx.lineTo(25, -10); ctx.lineTo(40, -15); ctx.lineTo(35, 10); ctx.lineTo(50, 20); ctx.fill();
-                } else if (this.charKey === 'vegeta') {
-                    ctx.fillStyle = c1; ctx.fillRect(5, 30, 40, 110); ctx.fillStyle = c2; ctx.fillRect(10, 35, 30, 30); ctx.fillStyle = '#ffcc00'; ctx.fillRect(0, 30, 15, 10); ctx.fillRect(35, 30, 15, 10);
-                    ctx.fillStyle = c2; ctx.fillRect(2, 120, 21, 20); ctx.fillRect(27, 120, 21, 20);
-                    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(10, 15); ctx.lineTo(5, -15); ctx.lineTo(15, -5); ctx.lineTo(20, -30); ctx.lineTo(25, -10); ctx.lineTo(30, -35); ctx.lineTo(35, -5); ctx.lineTo(45, -10); ctx.lineTo(40, 15); ctx.fill();
-                } else if (this.charKey === 'naruto') {
-                    ctx.fillStyle = c1; ctx.fillRect(5, 100, 15, 40); ctx.fillRect(30, 100, 15, 40);
-                    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-5, 15); ctx.lineTo(10, -10); ctx.lineTo(25, -15); ctx.lineTo(40, -10); ctx.lineTo(55, 15); ctx.fill(); ctx.fillStyle = '#888'; ctx.fillRect(8, 10, 34, 8);
-                } else if (this.charKey === 'sasuke') {
-                    ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(25, 25, 15, 0, Math.PI); ctx.fill(); ctx.fillStyle = '#1a1a24'; ctx.fillRect(10, 80, 30, 60); ctx.fillStyle = c2; ctx.beginPath(); ctx.ellipse(25, 85, 25, 10, 0, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(0, 20); ctx.lineTo(10, -5); ctx.lineTo(25, -10); ctx.lineTo(40, -5); ctx.lineTo(50, 20); ctx.lineTo(25, 5); ctx.fill();
-                } else if (this.charKey === 'luffy') {
-                    ctx.fillStyle = c2; ctx.fillRect(10, 80, 30, 40); ctx.fillStyle = skin; ctx.fillRect(5, 30, 40, 50); ctx.fillRect(12, 120, 10, 20); ctx.fillRect(28, 120, 10, 20); ctx.fillStyle = c1; ctx.fillRect(5, 30, 15, 40); ctx.fillRect(30, 30, 15, 40);
-                    ctx.fillStyle = hair; ctx.fillRect(10, 5, 30, 10); ctx.fillStyle = '#e6b800'; ctx.beginPath(); ctx.ellipse(25, 8, 30, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(25, 8, 15, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#cc0000'; ctx.fillRect(10, 3, 30, 4);
-                } else if (this.charKey === 'zoro') {
-                    ctx.fillStyle = c2; ctx.fillRect(8, 75, 34, 15); ctx.fillStyle = hair; ctx.fillRect(10, 0, 30, 15); ctx.fillStyle = '#fff'; ctx.fillRect(-15, 75, 30, 4); ctx.fillRect(-15, 82, 30, 4); ctx.fillRect(-15, 89, 30, 4);
-                    ctx.save(); ctx.translate(35, 20); ctx.rotate(Math.PI / 8); ctx.fillStyle = '#ccc'; ctx.fillRect(0, 0, 50, 6); ctx.restore();
-                } else if (this.charKey === 'tanjiro') {
-                    ctx.fillStyle = c1; ctx.fillRect(5, 30, 40, 60); ctx.fillStyle = '#111'; ctx.fillRect(15, 30, 10, 60); ctx.fillRect(35, 30, 10, 60); ctx.fillRect(5, 50, 40, 10); ctx.fillRect(5, 70, 40, 10);
-                    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(0, 15); ctx.lineTo(20, -5); ctx.lineTo(40, -5); ctx.lineTo(50, 15); ctx.fill();
-                } else if (this.charKey === 'muzan') {
-                    ctx.fillStyle = c1; ctx.fillRect(5, 30, 40, 70); ctx.fillStyle = c2; ctx.fillRect(20, 30, 10, 40); ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(25, 10, 20, Math.PI, 0); ctx.fill();
-                } else if (this.charKey === 'gojo') {
-                    ctx.fillStyle = '#1a1a1a'; ctx.fillRect(5, 30, 40, 110); ctx.fillStyle = '#111'; ctx.fillRect(8, 15, 34, 10); ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-5, 15); ctx.lineTo(15, -15); ctx.lineTo(35, -15); ctx.lineTo(55, 15); ctx.fill();
-                } else if (this.charKey === 'sukuna') {
-                    ctx.fillStyle = c1; ctx.fillRect(5, 30, 40, 90); ctx.fillStyle = '#111'; ctx.fillRect(15, 30, 20, 90); ctx.fillStyle = '#111'; ctx.fillRect(15, 15, 20, 2); ctx.fillRect(20, 20, 10, 2);
-                    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(0, 20); ctx.lineTo(10, -5); ctx.lineTo(25, -10); ctx.lineTo(40, -5); ctx.lineTo(50, 20); ctx.fill();
-                } else if (this.charKey === 'deku') {
-                    ctx.fillStyle = c1; ctx.fillRect(5, 30, 40, 90); ctx.fillStyle = '#cc0000'; ctx.fillRect(2, 120, 21, 20); ctx.fillRect(27, 120, 21, 20);
-                    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-10, 20); ctx.lineTo(10, -10); ctx.lineTo(25, -15); ctx.lineTo(40, -10); ctx.lineTo(60, 20); ctx.fill();
-                } else if (this.charKey === 'bakugo') {
-                    ctx.fillStyle = c1; ctx.fillRect(5, 30, 40, 50); ctx.fillStyle = c2; ctx.fillRect(20, 30, 10, 50); ctx.fillRect(5, 50, 40, 10); ctx.fillStyle = '#006600'; ctx.fillRect(35, 50, 20, 20);
-                    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-15, 20); ctx.lineTo(0, -15); ctx.lineTo(25, -25); ctx.lineTo(50, -15); ctx.lineTo(65, 20); ctx.fill();
-                }
-
-                drawArm(25, 40, fHandX, fHandY, (this.charKey === 'luffy' || this.charKey === 'zoro' || this.charKey === 'sukuna') ? skin : (this.charKey === 'bakugo' ? '#006600' : c1));
-
-                if (this.data.type === 'sword') {
-                    ctx.save(); ctx.translate(fHandX, fHandY);
-                    if (this.isAttacking) ctx.rotate(Math.PI / 2 * attackAnim); else ctx.rotate(-Math.PI / 4);
-                    ctx.fillStyle = this.charKey === 'tanjiro' ? '#222' : '#ccc'; ctx.fillRect(0, -4, 80, 8);
-                    if (this.isAttacking && attackAnim > 0.2) {
-                        ctx.strokeStyle = this.charKey === 'tanjiro' ? 'rgba(0, 100, 255, 0.8)' : 'rgba(0, 255, 68, 0.8)';
-                        ctx.lineWidth = 20; ctx.beginPath(); ctx.arc(0, 0, 90, -Math.PI / 4, Math.PI / 2); ctx.stroke();
-                    } ctx.restore();
-                }
-
-                if (this.isBlocking && alpha === 1) {
-                    ctx.strokeStyle = this.isP1 ? 'rgba(0, 255, 255, 0.9)' : 'rgba(255, 51, 102, 0.9)';
-                    ctx.lineWidth = 6; ctx.shadowBlur = 20; ctx.shadowColor = ctx.strokeStyle;
-                    ctx.beginPath(); ctx.arc(25, 70, 70, -Math.PI / 2, Math.PI / 2); ctx.stroke();
-                }
-                if (this.isShooting && alpha === 1) {
-                    ctx.fillStyle = 'white'; ctx.globalCompositeOperation = 'lighter'; ctx.shadowBlur = 30; ctx.shadowColor = this.data.projColor;
-                    let orbSize = 40 + Math.sin(Date.now() * 0.05) * 10; ctx.beginPath(); ctx.arc(fHandX, fHandY, orbSize, 0, Math.PI * 2); ctx.fill();
-                }
-
-                if (this.energy >= 100 && alpha === 1 && !this.isShooting) {
-                    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = this.isP1 ? 'rgba(0, 255, 255, 0.3)' : 'rgba(255, 0, 85, 0.3)';
-                    ctx.beginPath(); ctx.ellipse(25, 70, 50 + Math.random() * 10, 80 + Math.random() * 10, 0, 0, Math.PI * 2); ctx.fill();
-                }
-                ctx.restore();
-            }
-
-            draw() {
-                this.trailHistory.forEach((trail, index) => { const alpha = (index + 1) / this.trailHistory.length * 0.4; this.drawSprite(trail.x, trail.y, trail.facing, alpha, false); });
-                let drawAlpha = this.isKnockedDown && this.knockdownTimer < 15 ? 0.5 + Math.sin(Date.now() * 0.03) * 0.3 : 1;
-                this.drawSprite(this.position.x, this.position.y, this.facing, drawAlpha, this.hitFlashTimer > 0);
-                if (this.hitStunTimer > 0) { ctx.fillStyle = `rgba(255, 0, 0, 0.3)`; ctx.fillRect(this.position.x, this.position.y, this.width, this.height); }
-            }
-
-            update() {
-                this.draw();
-                this.attackBox.position = { x: this.position.x + (this.facing === 1 ? 50 : -this.attackBox.width), y: this.position.y + 40 };
-
-                let myComboId = this.isP1 ? 'p1-combo' : 'p2-combo'; const comboDiv = document.getElementById(myComboId);
-                if (this.comboTimer > 0) {
-                    this.comboTimer--;
-                    if (this.comboCount > 1) { comboDiv.innerText = `${this.comboCount} HITS!`; comboDiv.style.opacity = 1; comboDiv.style.transform = `scale(${1 + (this.comboCount * 0.05)})`; }
-                } else { this.comboCount = 0; comboDiv.style.opacity = 0; comboDiv.style.transform = 'scale(1)'; }
-
-                if (this.isBlocking) this.velocity.x = 0;
-                if (this.isAttacking) { this.attackFrames--; if (this.attackFrames <= 0) this.isAttacking = false; }
-
-                if (this.isDashing) {
-                    this.velocity.x = this.facing * DASH_SPEED; this.velocity.y = 0;
-                    this.trailHistory.push({ x: this.position.x, y: this.position.y, facing: this.facing }); if (this.trailHistory.length > 5) this.trailHistory.shift();
-                    if (Math.random() < 0.6) particles.push(new Particle(this.position.x + this.width / 2 - this.facing * 20, this.position.y + this.height - 10, -this.facing * Math.random() * 5, -Math.random() * 5, 'rgba(255, 255, 255, 0.6)', Math.random() * 15 + 10));
-                    this.dashTimer--; if (this.dashTimer <= 0) this.isDashing = false;
-                } else { if (this.trailHistory.length > 0) this.trailHistory.shift(); }
-
-                this.position.x += this.velocity.x; this.position.y += this.velocity.y;
-                let onGround = false;
-
-                if (this.position.y + this.height + this.velocity.y >= canvas.height - 50) { this.velocity.y = 0; this.position.y = canvas.height - 50 - this.height; onGround = true; }
-                if (currentMapData.platforms) {
-                    currentMapData.platforms.forEach(plat => {
-                        if (this.velocity.y > 0 && this.position.x + this.width > plat.x && this.position.x < plat.x + plat.w && this.position.y + this.height - this.velocity.y <= plat.y && this.position.y + this.height >= plat.y) {
-                            this.velocity.y = 0; this.position.y = plat.y - this.height; onGround = true;
-                        }
-                    });
-                }
-                if (currentMapData.hazards) {
-                    currentMapData.hazards.forEach(haz => {
-                        if (this.position.y + this.height >= haz.y && this.position.x + this.width > haz.x && this.position.x < haz.x + haz.w) {
-                            if (this.hitStunTimer === 0 && this.health > 0) this.takeHit(20, this.position.x > canvas.width / 2 ? 1 : -1, false, true); // Lava hurts more now
-                        }
-                    });
-                }
-
-                if (onGround) {
-                    this.jumps = 0; this.canAirDash = true;
-                    if (!this.isDashing) this.velocity.x *= MOVE_DECEL;
-                    // Landing effects
-                    if (this.wasInAir) {
-                        this.landSquash = 1.0;
-                        for (let i = 0; i < 6; i++) particles.push(new Particle(this.position.x + 25, this.position.y + this.height, (Math.random() - 0.5) * 8, -Math.random() * 4, '#aa9977', 12));
-                        // Knockdown bounce
-                        if (this.isKnockedDown && Math.abs(this.velocity.x) > 3) {
-                            this.velocity.y = -6; this.velocity.x *= 0.5;
-                            for (let i = 0; i < 8; i++) particles.push(new Particle(this.position.x + 25, this.position.y + this.height, (Math.random() - 0.5) * 12, -Math.random() * 8, '#ffaa44', 15));
-                            screenShake = 8; playSound('hit');
-                        }
-                    }
-                    this.wasInAir = false;
-                } else {
-                    this.wasInAir = true;
-                    if (!this.isDashing) {
-                        this.velocity.y += GRAVITY;
-                        if (this.velocity.y > TERMINAL_VELOCITY) this.velocity.y = TERMINAL_VELOCITY;
-                        this.velocity.x *= 0.97;
-                        // Variable jump height - cut jump short if not held
-                        if (!this.isJumpHeld && this.velocity.y < -4) this.velocity.y *= 0.85;
-                    }
-                }
-
-                // Knockdown timer & tumble
-                if (this.isKnockedDown) {
-                    this.tumbleRotation += this.facing * 0.25;
-                    this.knockdownTimer--;
-                    if (this.knockdownTimer <= 0 && onGround) { this.isKnockedDown = false; this.tumbleRotation = 0; }
-                }
-                // Landing squash decay
-                if (this.landSquash > 0) this.landSquash *= 0.75;
-                if (this.landSquash < 0.05) this.landSquash = 0;
-                // Vibrate decay
-                if (this.vibrateTimer > 0) this.vibrateTimer--;
-
-                if (this.position.x <= 0) { this.position.x = 0; if (Math.abs(this.velocity.x) > 10 && this.hitStunTimer > 0) { this.velocity.x *= -0.6; screenShake = 15; playSound('hit'); } }
-                if (this.position.x + this.width >= canvas.width) { this.position.x = canvas.width - this.width; if (Math.abs(this.velocity.x) > 10 && this.hitStunTimer > 0) { this.velocity.x *= -0.6; screenShake = 15; playSound('hit'); } }
-
-                if (this.shootAnimationTimer > 0) { this.shootAnimationTimer--; if (this.shootAnimationTimer === 0) this.isShooting = false; }
-                if (this.hitStunTimer > 0) this.hitStunTimer--; if (this.hitFlashTimer > 0) this.hitFlashTimer--;
-            }
-
-            attack() { if (!this.isAttacking && !this.isShooting && !this.isBlocking && !this.isDashing && this.hitStunTimer === 0 && !this.isKnockedDown && matchStarted) { this.isAttacking = true; this.attackFrames = ATTACK_DURATION; this.hasHit = false; playSound(this.data.meleeSfx); } }
-            fireBeam() {
-                if (!this.isShooting && !this.isAttacking && !this.isBlocking && !this.isDashing && this.hitStunTimer === 0 && !this.isKnockedDown && this.energy >= 100 && matchStarted) {
-                    this.isUltimateQueued = true; this.ultimateTimer = 25;
-                    this.isShooting = true; this.shootAnimationTimer = 18; this.energy = 0; document.getElementById(this.isP1 ? 'p1-energy' : 'p2-energy').style.width = '0%';
-                    cinematicTimer = 25; cinematicTarget = this; playSound('charge');
-                }
-            }
-            jump() { if (this.hitStunTimer === 0 && !this.isShooting && !this.isBlocking && !this.isKnockedDown && matchStarted) { if (this.jumps < 2) { this.velocity.y = JUMP_POWER; this.jumps++; this.isJumpHeld = true; for (let i = 0; i < 4; i++) particles.push(new Particle(this.position.x + 25, this.position.y + this.height, (Math.random() - 0.5) * 6, Math.random() * 3, '#aaa', 10)); } } }
-            dash() {
-                if (!this.isDashing && !this.isShooting && !this.isAttacking && !this.isBlocking && this.hitStunTimer === 0 && !this.isKnockedDown && matchStarted) {
-                    if (this.position.y + this.height < canvas.height - 55) {
-                        if (this.canAirDash) { this.isDashing = true; this.dashTimer = DASH_DURATION; this.canAirDash = false; playSound('dash'); }
-                    } else { this.isDashing = true; this.dashTimer = DASH_DURATION; playSound('dash'); }
-                }
-            }
-        }
-
-        function togglePause() {
-            if (!matchStarted || isGameOver) return;
-            isPaused = !isPaused;
-            document.getElementById('pause-overlay').style.display = isPaused ? 'flex' : 'none';
-            if (isPaused) { stopBGM(); } else { startBGM(); }
-            playUISound('click');
-        }
-
-        function quitToMenu() {
-            playUISound('click');
-            isPaused = false;
-            document.getElementById('pause-overlay').style.display = 'none';
-            matchStarted = false; isGameOver = true;
-            if (animationId) cancelAnimationFrame(animationId);
-            stopBGM(); clearTimeout(timerId);
-            // Reset announcer visibility (opacity, not display) so countdown works on restart
-            let ann = document.getElementById('announcer');
-            ann.style.opacity = 0; ann.style.display = 'block'; ann.style.color = '#fff';
-            document.getElementById('game-container').style.display = 'none';
-            document.getElementById('controls-hint').style.display = 'none';
-            document.getElementById('result-screen').style.display = 'none';
-            document.getElementById('menu-screen').style.display = 'flex';
-            p1Choice = null; p2Choice = null; mapChoice = null;
-            document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected-p1', 'selected-p2'));
-            document.querySelectorAll('.map-card').forEach(c => c.classList.remove('selected-map'));
-            goToMenu('mode'); startMenuBGM();
-        }
-
-        // --- INPUT & STATE ---
-        const keys = { p1Left: false, p1Right: false, p2Left: false, p2Right: false };
-        const defaultControls = {
-            p1: { left: 'a', right: 'd', jump: 'w', block: 's', attack: ' ', dash: 'q', ultimate: 'e' },
-            p2: { left: 'ArrowLeft', right: 'ArrowRight', jump: 'ArrowUp', block: 'ArrowDown', attack: 'Enter', dash: '/', ultimate: 'Shift' }
-        };
-        let controls = JSON.parse(localStorage.getItem('animeClash_controls'));
-        if (!controls || !controls.p1 || !controls.p2) controls = JSON.parse(JSON.stringify(defaultControls));
-
-        let listeningKey = null; // {player: 'p1', action: 'jump'}
-        function collisionDetection(box1, box2Obj) { return (box1.position.x + box1.width >= box2Obj.position.x && box1.position.x <= box2Obj.position.x + box2Obj.width && box1.position.y + box1.height >= box2Obj.position.y && box1.position.y <= box2Obj.position.y + box2Obj.height); }
-
-        function decreaseTimer() { if (time > 0 && !isGameOver && matchStarted) { timerId = setTimeout(decreaseTimer, 1000); time--; document.getElementById('timer').innerHTML = time; } if (time === 0 && !isGameOver && matchStarted) determineWinner(); }
-
-        function determineWinner() {
-            isGameOver = true; matchStarted = false; clearTimeout(timerId); stopBGM(); document.getElementById('result-screen').style.display = 'flex'; const winTxt = document.getElementById('winnerText');
-            if (player1.health === player2.health) winTxt.innerHTML = 'DRAW'; else if (player1.health > player2.health) winTxt.innerHTML = 'PLAYER 1 WINS'; else if (player2.health > player1.health) winTxt.innerHTML = 'PLAYER 2 WINS';
-        }
-
-        // Initialize logic
-        function launchMatch() {
-            playUISound('click'); stopMenuBGM();
-            document.getElementById('menu-screen').style.display = 'none'; document.getElementById('game-container').style.display = 'inline-block';
-            document.getElementById('controls-hint').style.display = 'block'; document.getElementById('p1-name').innerText = CHARACTERS[p1Choice].name; document.getElementById('p2-name').innerText = CHARACTERS[p2Choice].name; startGame();
-        }
-
-        function startIntroSequence() {
-            matchStarted = false; let count = 3; announcer.innerText = count; announcer.style.opacity = 1; announcer.style.transform = 'translate(-50%, -50%) scale(1.5)'; playSound('announce');
-            let introInt = setInterval(() => {
-                count--; announcer.style.transform = 'translate(-50%, -50%) scale(1)'; setTimeout(() => announcer.style.transform = 'translate(-50%, -50%) scale(1.5)', 50);
-                if (count > 0) { announcer.innerText = count; playSound('announce'); } else if (count === 0) { announcer.innerText = "ENGAGE!"; announcer.style.color = '#ff0055'; playSound('fight'); }
-                else { clearInterval(introInt); announcer.style.opacity = 0; matchStarted = true; startBGM(); decreaseTimer(); }
-            }, 1000);
-        }
-
-        function startGame() {
-            if (animationId) cancelAnimationFrame(animationId); currentMapData = MAPS[mapChoice];
-            player1 = new Fighter({ position: { x: 200, y: 0 }, charKey: p1Choice, facing: 1, isP1: true });
-            player2 = new Fighter({ position: { x: 1000, y: 0 }, charKey: p2Choice, facing: -1, isP1: false });
-
-            document.getElementById('p1-health').style.width = '100%'; document.getElementById('p2-health').style.width = '100%'; document.getElementById('p1-energy').style.width = '0%'; document.getElementById('p2-energy').style.width = '0%'; document.getElementById('p1-combo').style.opacity = 0; document.getElementById('p2-combo').style.opacity = 0;
-            projectiles.length = 0; sparks.length = 0; particles.length = 0; ripples.length = 0; time = selectedTime; isGameOver = false; globalHitStop = 0; cinematicTimer = 0; cinematicTarget = null; camZoom = 1; camX = 0; camY = 0; impactFrames = 0;
-            document.getElementById('timer').innerHTML = time; document.getElementById('result-screen').style.display = 'none'; startIntroSequence(); animate();
-        }
-
-        function rematch() { playUISound('click'); startGame(); }
-
-        function returnToMenu() {
-            playUISound('click'); if (animationId) cancelAnimationFrame(animationId); stopBGM(); clearTimeout(timerId);
-            document.getElementById('result-screen').style.display = 'none'; document.getElementById('game-container').style.display = 'none'; document.getElementById('controls-hint').style.display = 'none'; document.getElementById('menu-screen').style.display = 'flex';
-            p1Choice = null; p2Choice = null; mapChoice = null; document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected-p1', 'selected-p2')); document.querySelectorAll('.map-card').forEach(c => c.classList.remove('selected-map'));
-            goToMenu('mode'); isGameOver = true; matchStarted = false; startMenuBGM();
-        }
-
-        function drawMap() {
-            let bg = ctx.createLinearGradient(0, 0, 0, Math.max(canvas.height, 100)); bg.addColorStop(0, currentMapData.bg1); bg.addColorStop(1, currentMapData.bg2);
-            ctx.fillStyle = bg; ctx.fillRect(-canvas.width, -canvas.height, canvas.width * 3, canvas.height * 3);
-
-            ctx.save();
-            let name = currentMapData.name;
-
-            // Detailed Parallax/Backgrounds
-            if (name === 'Tournament') {
-                // Bleachers and crowds
-                ctx.fillStyle = '#3a2000'; ctx.fillRect(-500, canvas.height - 350, 2500, 300);
-                for (let y = canvas.height - 350; y < canvas.height - 50; y += 40) {
-                    ctx.fillStyle = '#4a2800'; ctx.fillRect(-500, y, 2500, 20);
-                    ctx.fillStyle = '#221100';
-                    for (let x = -400; x < 2000; x += 30) { if (Math.random() > 0.3) { ctx.beginPath(); ctx.arc(x, y - 10, 10, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(x - 15, y - 5, 30, 25); } }
-                }
-                // Pillars
-                ctx.fillStyle = '#d4c08c';
-                for (let x = -200; x < 1600; x += 400) { ctx.fillRect(x, -200, 60, canvas.height); ctx.fillStyle = '#a6905a'; ctx.fillRect(x + 10, -200, 10, canvas.height); ctx.fillRect(x + 40, -200, 10, canvas.height); ctx.fillStyle = '#d4c08c'; }
-                // Banners
-                ctx.fillStyle = '#cc0000'; ctx.fillRect(400, 50, 120, 250); ctx.fillRect(800, 50, 120, 250);
-                ctx.fillStyle = '#ffcc00'; ctx.font = '50px Impact'; ctx.textAlign = 'center'; ctx.fillText("武", 460, 120); ctx.fillText("道", 460, 180); ctx.fillText("会", 460, 240);
-            } else if (name === 'Sky Ruins') {
-                // Clouds
-                ctx.fillStyle = 'rgba(255,255,255,0.4)';
-                let timeOsc = Math.sin(Date.now() * 0.0005) * 100;
-                for (let i = 0; i < 15; i++) { ctx.beginPath(); ctx.ellipse(-500 + i * 200 + timeOsc * (i % 2 === 0 ? 1 : -1), 150 + (i % 3) * 100, 150, 50, 0, 0, Math.PI * 2); ctx.fill(); }
-                // Broken floating pillars
-                ctx.fillStyle = '#6b7b94';
-                for (let i = 0; i < 8; i++) {
-                    let px = -200 + i * 300; let py = canvas.height - 200 - (i % 2) * 100;
-                    ctx.fillRect(px, py, 80, 500); ctx.fillStyle = '#4a4e69'; ctx.fillRect(px + 60, py, 20, 500); ctx.fillStyle = '#6b7b94';
-                    // Vines
-                    ctx.strokeStyle = '#2d4c1e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px + 10, py); ctx.bezierCurveTo(px + 30, py + 50, px - 20, py + 100, px + 40, py + 150); ctx.stroke();
-                }
-            } else if (name === 'Volcano Core') {
-                // Stalactites
-                ctx.fillStyle = '#1a0000';
-                for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(i * 200 - 200, -200); ctx.lineTo(i * 200 - 150, 300 + Math.random() * 200); ctx.lineTo(i * 200 - 50, -200); ctx.fill(); }
-                // Glowing magma cracks
-                for (let i = 0; i < 30; i++) { ctx.strokeStyle = '#ff3300'; ctx.lineWidth = Math.random() * 5 + 2; ctx.beginPath(); ctx.moveTo((i % 10) * 250 - 200, (Math.floor(i / 10)) * 250 - 100); ctx.lineTo((i % 10) * 250 - 100, (Math.floor(i / 10)) * 250 + 100); ctx.stroke(); }
-                // Heat distortion fog
-                ctx.fillStyle = 'rgba(255, 50, 0, 0.1)'; ctx.fillRect(-canvas.width, -canvas.height, canvas.width * 3, canvas.height * 3);
-            } else if (name === 'Infinity Castle') {
-                // Infinite wood logic (crazy stairs)
-                ctx.strokeStyle = '#3a2110'; ctx.lineWidth = 8;
-                for (let i = 0; i < 15; i++) {
-                    ctx.fillStyle = '#5c3a21'; ctx.beginPath(); ctx.moveTo(-500 + i * 300, -200); ctx.lineTo(200 + i * 300, canvas.height); ctx.lineTo(250 + i * 300, canvas.height); ctx.lineTo(-450 + i * 300, -200); ctx.fill(); ctx.stroke();
-                    ctx.beginPath(); ctx.moveTo(1000 - i * 300, -200); ctx.lineTo(-100 - i * 300, canvas.height); ctx.lineTo(-50 - i * 300, canvas.height); ctx.lineTo(1050 - i * 300, -200); ctx.fill(); ctx.stroke();
-                }
-                // Traditional sliding doors background
-                ctx.fillStyle = '#ffe4b5'; ctx.fillRect(-canvas.width, -canvas.height, canvas.width * 3, canvas.height + 300);
-                ctx.strokeStyle = '#2e1c10'; ctx.lineWidth = 4;
-                for (let x = -500; x < 2000; x += 150) { ctx.strokeRect(x, 100, 150, 400); ctx.strokeRect(x, 100, 150, 200); ctx.strokeRect(x + 75, 100, 1, 400); }
-            } else if (name === 'Shibuya Night') {
-                // Buildings
-                ctx.fillStyle = '#0a0a0a';
-                for (let x = -500; x < 2000; x += 250) {
-                    let bw = 150 + Math.random() * 100; let bh = 400 + Math.random() * 300;
-                    ctx.fillRect(x, canvas.height - bh, bw, bh);
-                    // Windows
-                    ctx.fillStyle = (Math.random() > 0.5) ? '#ffcc00' : '#444';
-                    for (let wy = canvas.height - bh + 20; wy < canvas.height - 50; wy += 40) {
-                        for (let wx = x + 10; wx < x + bw - 20; wx += 30) {
-                            ctx.fillStyle = (Math.random() > 0.8) ? '#ffcc00' : (Math.random() > 0.7 ? '#ffffff' : '#444');
-                            if (x !== -500 && x !== 1500) ctx.fillRect(wx, wy, 15, 20);
-                        }
-                    }
-                    ctx.fillStyle = '#0a0a0a';
-                }
-                // Neon Signs
-                ctx.shadowBlur = 20; ctx.font = 'bold 60px Impact'; ctx.textAlign = 'center';
-                ctx.shadowColor = '#00ffff'; ctx.fillStyle = '#e6ffff'; ctx.fillText("NEO TOKYO", 300, 300);
-                ctx.shadowColor = '#ff00ff'; ctx.fillStyle = '#ffe6ff'; ctx.fillText("ANIME CLASH", 900, 450);
-                ctx.shadowBlur = 0;
-                // Streetlights
-                ctx.fillStyle = '#444';
-                for (let x = -200; x < 1600; x += 400) { ctx.fillRect(x, canvas.height - 300, 15, 300); ctx.fillStyle = 'white'; ctx.shadowBlur = 40; ctx.shadowColor = 'white'; ctx.beginPath(); ctx.arc(x + 7, canvas.height - 300, 20, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = '#444'; }
-            } else if (name === 'U.A. Stadium') {
-                // Stadium structure
-                ctx.fillStyle = '#b3d9ff'; ctx.fillRect(-500, canvas.height - 400, 2500, 350);
-                ctx.strokeStyle = '#0055ff'; ctx.lineWidth = 15;
-                for (let x = -500; x < 2500; x += 300) { ctx.beginPath(); ctx.arc(x, canvas.height - 400, 200, Math.PI, 0); ctx.stroke(); }
-                // Giant Screen
-                ctx.fillStyle = '#111'; ctx.fillRect(250, 50, 800, 300); ctx.strokeStyle = '#00ccff'; ctx.lineWidth = 8; ctx.strokeRect(250, 50, 800, 300);
-                ctx.fillStyle = '#00ccff'; ctx.font = '80px Impact'; ctx.textAlign = 'center'; ctx.fillText("SPORTS FESTIVAL", 650, 200);
-            } else if (name === 'Hidden Leaf Village') {
-                // Hokage Rock background
-                ctx.fillStyle = '#ffb366'; ctx.fillRect(-500, 100, 2500, canvas.height);
-                ctx.fillStyle = '#cc8800'; ctx.beginPath(); ctx.moveTo(-500, 300); ctx.lineTo(200, 150); ctx.lineTo(600, 350); ctx.lineTo(1200, 100); ctx.lineTo(2000, 400); ctx.lineTo(2000, canvas.height); ctx.lineTo(-500, canvas.height); ctx.fill();
-                // Faces carved
-                ctx.fillStyle = '#b37700'; ctx.beginPath(); ctx.arc(100, 250, 40, 0, Math.PI * 2); ctx.arc(450, 280, 40, 0, Math.PI * 2); ctx.arc(900, 200, 40, 0, Math.PI * 2); ctx.fill();
-            } else if (name === 'Planet Namek') {
-                // Distant turquoise water
-                ctx.fillStyle = '#00e6e6'; ctx.fillRect(-500, canvas.height - 200, 2500, 200);
-                // Three suns
-                ctx.fillStyle = '#ffff66'; ctx.beginPath(); ctx.arc(300, 150, 60, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#ff9933'; ctx.beginPath(); ctx.arc(800, 200, 40, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#ffcc00'; ctx.beginPath(); ctx.arc(1200, 100, 30, 0, Math.PI * 2); ctx.fill();
-                // Namekian trees
-                ctx.fillStyle = '#009933'; ctx.fillRect(100, canvas.height - 300, 20, 300); ctx.fillRect(900, canvas.height - 250, 20, 250);
-                ctx.fillStyle = '#00cc66'; ctx.beginPath(); ctx.arc(110, canvas.height - 300, 50, 0, Math.PI * 2); ctx.arc(910, canvas.height - 250, 40, 0, Math.PI * 2); ctx.fill();
-            }
-
-            ctx.restore();
-
-            // Floor
-            ctx.fillStyle = currentMapData.floor; ctx.fillRect(-canvas.width, canvas.height - 50, canvas.width * 3, 50);
-            ctx.strokeStyle = currentMapData.line; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-canvas.width, canvas.height - 50); ctx.lineTo(canvas.width * 3, canvas.height - 50); ctx.stroke();
-
-            // Extra dynamic floor accents
-            if (name === 'U.A. Stadium') {
-                ctx.strokeStyle = 'white'; ctx.lineWidth = 4;
-                for (let x = -500; x < 2000; x += 200) { ctx.beginPath(); ctx.moveTo(x, canvas.height - 50); ctx.lineTo(x - 100, canvas.height); ctx.stroke(); }
-                ctx.beginPath(); ctx.moveTo(-canvas.width, canvas.height - 25); ctx.lineTo(canvas.width * 3, canvas.height - 25); ctx.stroke();
-            } else if (name === 'Hidden Leaf Village') {
-                // Roof tiles
-                ctx.strokeStyle = '#663300'; ctx.lineWidth = 2;
-                for (let x = -500; x < 2000; x += 40) { ctx.beginPath(); ctx.moveTo(x, canvas.height - 50); ctx.lineTo(x - 30, canvas.height); ctx.stroke(); }
-                for (let y = canvas.height - 50; y < canvas.height; y += 10) { ctx.beginPath(); ctx.moveTo(-canvas.width, y); ctx.lineTo(canvas.width * 3, y); ctx.stroke(); }
-            } else if (name === 'Planet Namek') {
-                // Grass details
-                ctx.strokeStyle = '#00e600'; ctx.lineWidth = 2;
-                for (let x = -400; x < 2000; x += 60) { ctx.beginPath(); ctx.moveTo(x, canvas.height - 20); ctx.lineTo(x + 10, canvas.height - 40); ctx.lineTo(x + 20, canvas.height - 10); ctx.stroke(); }
-            }
-
-            if (currentMapData.hazards.length > 0) { ctx.fillStyle = '#111'; ctx.fillRect(-canvas.width, canvas.height - 50, canvas.width + 440, 50); ctx.fillRect(840, canvas.height - 50, canvas.width * 2, 50); }
-            currentMapData.hazards.forEach(haz => {
-                if (haz.type === 'lava') {
-                    ctx.fillStyle = haz.color; ctx.shadowBlur = 30; ctx.shadowColor = haz.color; ctx.fillRect(haz.x, haz.y, haz.w, haz.h); ctx.fillStyle = '#ffcc00'; ctx.shadowBlur = 0;
-                    for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(haz.x + Math.random() * haz.w, haz.y + Math.random() * 10, Math.random() * 5, 0, Math.PI * 2); ctx.fill(); }
-                }
-            });
-            currentMapData.platforms.forEach(plat => {
-                if (name === 'Planet Namek') {
-                    // Namek house dome
-                    ctx.fillStyle = 'white'; ctx.beginPath(); ctx.arc(plat.x + plat.w / 2, plat.y + 15, plat.w / 2, Math.PI, 0); ctx.fill();
-                    ctx.fillStyle = '#00e600'; ctx.beginPath(); ctx.arc(plat.x + plat.w / 2, plat.y - plat.w / 2 + 30, 20, 0, Math.PI * 2); ctx.fill();
-                } else if (name === 'Hidden Leaf Village') {
-                    // Water tower
-                    ctx.fillStyle = '#8b4513'; ctx.fillRect(plat.x + 10, plat.y, 10, Math.max(0, canvas.height - plat.y)); ctx.fillRect(plat.x + plat.w - 20, plat.y, 10, Math.max(0, canvas.height - plat.y));
-                    ctx.fillStyle = '#a0522d'; ctx.fillRect(plat.x, plat.y - 40, plat.w, 55);
-                    ctx.strokeStyle = '#5c3a21'; ctx.lineWidth = 3; ctx.strokeRect(plat.x, plat.y - 40, plat.w, 55);
-                } else {
-                    ctx.fillStyle = currentMapData.floor; ctx.shadowBlur = 15; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.fillRect(plat.x, plat.y, plat.w, 15); ctx.strokeStyle = currentMapData.line; ctx.lineWidth = 2; ctx.strokeRect(plat.x, plat.y, plat.w, 15);
-                }
-            }); ctx.shadowBlur = 0;
-        }
-
-        // --- CPU LOGIC ---
-        let cpuTimer = 0;
-        function runCPU() {
-            if (!matchStarted || player2.hitStunTimer > 0 || player2.isShooting || player1.health <= 0) { player2.velocity.x = 0; return; }
-            let dist = player1.position.x - player2.position.x; let absDist = Math.abs(dist); player2.facing = dist > 0 ? 1 : -1;
-
-            cpuTimer--;
-            if (cpuTimer <= 0) {
-                let reactionBase, blockProb, ultProb, jumpProb, attackProb, dashProb, idleProb;
-                if (cpuDifficulty === 'easy') { reactionBase = 60; blockProb = 0.05; ultProb = 0.1; jumpProb = 0.05; attackProb = 0.3; dashProb = 0.0; idleProb = 0.6; }
-                else if (cpuDifficulty === 'medium') { reactionBase = 15; blockProb = 0.4; ultProb = 0.6; jumpProb = 0.3; attackProb = 0.8; dashProb = 0.2; idleProb = 0.1; }
-                else { reactionBase = 2; blockProb = 0.95; ultProb = 1.0; jumpProb = 0.5; attackProb = 1.0; dashProb = 0.8; idleProb = 0.0; }
-
-                cpuTimer = Math.floor(Math.random() * 15) + reactionBase; player2.isBlocking = false; player2.blockBroken = false; player2.velocity.x = 0;
-
-                if (player1.isShooting) {
-                    if (player2.energy >= 100 && cpuDifficulty !== 'easy') { player2.fireBeam(); } // Trigger beam clash!
-                    else if (Math.random() < blockProb) { player2.isBlocking = true; }
-                    else if (Math.random() < jumpProb) { player2.jump(); }
-                    return;
-                }
-                if (player2.energy >= 100 && absDist < 800 && Math.random() < ultProb && !player1.isShooting) { player2.fireBeam(); return; }
-
-                if (Math.random() < idleProb) { if (Math.random() > 0.5) player2.velocity.x = -player2.facing * (MOVE_SPEED * 0.5); return; }
-
-                // Anti-camping: if player is just holding block
-                if (player1.isBlocking && cpuDifficulty !== 'easy') {
-                    if (absDist > 200) {
-                        if (Math.random() < dashProb) player2.dash(); else player2.velocity.x = player2.facing * MOVE_SPEED;
-                        return;
-                    } else {
-                        if (player2.position.y >= canvas.height - 50 - player2.height) {
-                            player2.jump(); player2.velocity.x = player2.facing * MOVE_SPEED; return; // Cross-up attempt
-                        } else if (Math.random() < attackProb) {
-                            player2.attack();
-                        }
-                    }
-                }
-
-                if (absDist < 180) {
-                    if (player1.isAttacking && Math.random() < blockProb) player2.isBlocking = true; else if (Math.random() < attackProb) player2.attack();
-                } else if (absDist > 550) {
-                    if (Math.random() < dashProb) player2.dash(); else player2.velocity.x = player2.facing * MOVE_SPEED;
-                } else {
-                    player2.velocity.x = player2.facing * MOVE_SPEED; if (Math.random() < jumpProb) player2.jump();
-                }
-            } else {
-                if (!player2.isBlocking && !player2.isAttacking && !player2.isDashing && absDist > 160) {
-                    // If crossing up in the air, keep moving forward!
-                    if (player1.isBlocking && player2.position.y < canvas.height - 150) player2.velocity.x = player2.facing * MOVE_SPEED;
-                    else if (cpuDifficulty === 'hard') player2.velocity.x = player2.facing * MOVE_SPEED;
-                    else if (cpuDifficulty === 'medium' && Math.random() > 0.1) player2.velocity.x = player2.facing * (MOVE_SPEED * 0.8);
-                }
-            }
-        }
-
-        function animate() {
-            if (isGameOver) return; animationId = window.requestAnimationFrame(animate);
-            if (isPaused) {
-                ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = 'white'; ctx.font = '60px Impact'; ctx.textAlign = 'center'; ctx.fillText('GAME PAUSED', canvas.width / 2, canvas.height / 2 - 100); ctx.restore(); return;
-            }
-
-            if (impactFrames > 0) { ctx.filter = 'invert(1) contrast(200%)'; impactFrames--; } else { ctx.filter = 'none'; }
-            ctx.save();
-            if (screenShake > 0) { ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake); screenShake *= 0.85; if (screenShake < 0.5) screenShake = 0; }
-
-            let targetZoom = 0.80; let targetCamX = 0; let targetCamY = 0;
-            if (cinematicTimer > 0) {
-                targetZoom = 1.8; targetCamX = (canvas.width / 2) - (cinematicTarget.position.x + cinematicTarget.width / 2); targetCamY = (canvas.height / 2) - (cinematicTarget.position.y + cinematicTarget.height / 2) + 30;
-                cinematicTimer--;
-            }
-
-            // Individual Ultimate Spawning
-            [player1, player2].forEach(user => {
-                if (user.isUltimateQueued) {
-                    user.ultimateTimer--;
-                    if (user.ultimateTimer === 0) {
-                        user.isUltimateQueued = false;
-                        playSound(user.data.projType); screenShake = 30; impactFrames = 3; const pType = user.data.projType;
-                        let isGrowingBeam = (pType === 'beam' || pType === 'fist' || pType === 'whip' || pType === 'smash');
-                        const projX = user.facing === 1 ? user.position.x + 60 : user.position.x - 10;
-                        projectiles.push(new Projectile({ position: { x: projX, y: user.position.y + 20 }, velocity: { x: user.facing * (isGrowingBeam ? 1 : 10), y: 0 }, charData: user.data, owner: user.charKey, ownerRef: user }));
-                    }
-                }
-            });
-            camZoom += (targetZoom - camZoom) * 0.1; camX += (targetCamX - camX) * 0.1; camY += (targetCamY - camY) * 0.1;
-            ctx.translate(canvas.width / 2, canvas.height / 2); ctx.scale(camZoom, camZoom); ctx.translate(-canvas.width / 2, -canvas.height / 2); ctx.translate(camX, camY);
-
-            drawMap();
-
-            if (cinematicTimer > 0 || camZoom > 1.05) {
-                ctx.fillStyle = `rgba(0, 0, 0, ${(camZoom - 1) * 1.5})`; ctx.fillRect(-canvas.width, -canvas.height, canvas.width * 3, canvas.height * 3);
-                if (cinematicTimer > 0) {
-                    ctx.save(); ctx.translate(cinematicTarget.position.x + cinematicTarget.width / 2, cinematicTarget.position.y + cinematicTarget.height / 2); ctx.rotate(Date.now() * 0.02);
-                    for (let i = 0; i < 16; i++) {
-                        ctx.rotate((Math.PI * 2) / 16); ctx.fillStyle = `rgba(${cinematicTarget.isP1 ? '0,255,255' : '255,0,85'}, 0.2)`;
-                        ctx.beginPath(); ctx.moveTo(80, -5); ctx.lineTo(2000, -30); ctx.lineTo(2000, 30); ctx.lineTo(80, 5); ctx.fill();
-                    } ctx.restore();
-                }
-            }
-
-            if (globalHitStop > 0 || cinematicTimer > 0) {
-                if (globalHitStop > 0 && cinematicTimer === 0) globalHitStop--;
-                player1.draw(); player2.draw(); projectiles.forEach(proj => proj.draw()); ripples.forEach(rip => rip.draw()); particles.forEach(part => part.draw()); ctx.restore(); return;
-            }
-
-            player1.update();
-            if (isVersusCPU) runCPU();
-            player2.update();
-
-            if (matchStarted) {
-                // Acceleration-based movement
-                if (player1.hitStunTimer === 0 && !player1.isShooting && !player1.isBlocking && !player1.isDashing && !player1.isKnockedDown) {
-                    if (keys.p1Left && player1.lastKey === 'left') { player1.velocity.x += (-MOVE_SPEED - player1.velocity.x) * 0.45; player1.facing = -1; }
-                    else if (keys.p1Right && player1.lastKey === 'right') { player1.velocity.x += (MOVE_SPEED - player1.velocity.x) * 0.45; player1.facing = 1; }
-                }
-                if (!isVersusCPU && player2.hitStunTimer === 0 && !player2.isShooting && !player2.isBlocking && !player2.isDashing && !player2.isKnockedDown) {
-                    if (keys.p2Left && player2.lastKey === 'left') { player2.velocity.x += (-MOVE_SPEED - player2.velocity.x) * 0.45; player2.facing = -1; }
-                    else if (keys.p2Right && player2.lastKey === 'right') { player2.velocity.x += (MOVE_SPEED - player2.velocity.x) * 0.45; player2.facing = 1; }
-                }
-
-                // Attack hit detection - swing phase hits (attackProgress between 0.3 and 0.6)
-                let p1Progress = player1.isAttacking ? (ATTACK_DURATION - player1.attackFrames) / ATTACK_DURATION : 0;
-                if (player1.isAttacking && p1Progress >= 0.35 && p1Progress <= 0.55 && !player1.hasHit && collisionDetection(player1.attackBox, player2)) {
-                    player1.hasHit = true; player2.takeHit(BASE_DMG, player1.facing, false, false, player1.data.meleeSfx); if (!player2.isBlocking) player1.addEnergy(15); if (player2.health <= 0) determineWinner();
-                }
-                let p2Progress = player2.isAttacking ? (ATTACK_DURATION - player2.attackFrames) / ATTACK_DURATION : 0;
-                if (player2.isAttacking && p2Progress >= 0.35 && p2Progress <= 0.55 && !player2.hasHit && collisionDetection(player2.attackBox, player1)) {
-                    player2.hasHit = true; player1.takeHit(BASE_DMG, player2.facing, false, false, player2.data.meleeSfx); if (!player1.isBlocking) player2.addEnergy(15); if (player1.health <= 0) determineWinner();
-                }
-
-                // --- Beam collision system ---
-                // Check ALL projectile-vs-projectile clash (unified for every type)
-                for (let i = 0; i < projectiles.length; i++) {
-                    for (let j = i + 1; j < projectiles.length; j++) {
-                        let pA = projectiles[i], pB = projectiles[j];
-                        if (pA.owner === pB.owner || pA.isClashing || pB.isClashing) continue;
-                        // Any two opposing projectiles can clash
-                        if (pA.direction !== pB.direction) {
-                            let tipA = pA.originX + pA.direction * pA.currentLength;
-                            let tipB = pB.originX + pB.direction * pB.currentLength;
-                            if ((pA.direction === 1 && tipA >= tipB) || (pA.direction === -1 && tipA <= tipB)) {
-                                // CLASH!
-                                pA.isClashing = true; pB.isClashing = true;
-                                let clashX = (tipA + tipB) / 2;
-                                let clashY = (pA.position.y + pA.height / 2 + pB.position.y + pB.height / 2) / 2;
-                                pA.currentLength = Math.abs(clashX - pA.originX);
-                                pB.currentLength = Math.abs(clashX - pB.originX);
-                                screenShake = 45; globalHitStop = 16; impactFrames = 5;
-                                playSound('heavy_hit');
-                                // Massive clash explosion
-                                ripples.push(new Ripple(clashX, clashY, '#fff'));
-                                ripples.push(new Ripple(clashX, clashY, pA.data.projColor));
-                                ripples.push(new Ripple(clashX, clashY, pB.data.projColor));
-                                for (let k = 0; k < 40; k++) particles.push(new Particle(clashX, clashY, (Math.random() - 0.5) * 50, (Math.random() - 0.5) * 50, k % 2 === 0 ? pA.data.projColor : pB.data.projColor, 20));
-                                sparks.push(new HitSpark(clashX, clashY, '#ffffff'));
-                                sparks.push(new HitSpark(clashX, clashY, pA.data.projColor));
-                            }
-                        }
-                    }
-                }
-                // Draw beam clash effects
-                projectiles.forEach(proj => {
-                    if (proj.isClashing && proj.clashTimer < 50) {
-                        let tipX = proj.originX + proj.direction * proj.currentLength;
-                        let tipY = proj.position.y + proj.height / 2;
-                        let pulse = Math.sin(proj.clashTimer * 0.3) * 20 + 50;
-                        ctx.save(); ctx.globalCompositeOperation = 'lighter';
-                        ctx.fillStyle = 'white'; ctx.beginPath(); ctx.arc(tipX, tipY, pulse, 0, Math.PI * 2); ctx.fill();
-                        ctx.fillStyle = proj.data.projColor; ctx.beginPath(); ctx.arc(tipX, tipY, pulse * 0.6, 0, Math.PI * 2); ctx.fill();
-                        // Lightning arcs
-                        ctx.strokeStyle = 'white'; ctx.lineWidth = 3;
-                        for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(tipX, tipY); ctx.lineTo(tipX + (Math.random() - 0.5) * 150, tipY + (Math.random() - 0.5) * 150); ctx.stroke(); }
-                        if (Math.random() < 0.5) particles.push(new Particle(tipX, tipY, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, proj.data.projColor, 10));
-                        ctx.restore();
-                    }
-                });
-
-                // Projectile-vs-player collision (unified: all projectiles push)
-                projectiles.forEach((proj, index) => {
-                    proj.update();
-
-                    if (!proj.isClashing && !proj.pushingTarget) {
-                        let target = proj.ownerRef === player1 ? player2 : player1;
-                        if (target && collisionDetection(proj, target)) {
-                            if (proj.stoppedAt === null && !proj.hitDone) {
-                                target.takeHit(ULT_DMG, proj.direction, true, false, proj.data.projType);
-                                proj.pushingTarget = target;
-                                target.isBeamPushed = true;
-                                target.beamPushDirection = proj.direction;
-                                proj.hitDone = true;
-                                ctx.save(); ctx.globalCompositeOperation = 'lighter';
-                                ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(-canvas.width, -canvas.height, canvas.width * 3, canvas.height * 3);
-                                ctx.restore();
-                            }
-                        }
-                    }
-
-                    if (proj.pushingTarget) {
-                        let t = proj.pushingTarget;
-                        t.isBeamPushed = true;
-                        t.velocity.x = proj.direction * 26;
-                        t.position.x += t.velocity.x;
-                        proj.currentLength = Math.abs(t.position.x + (proj.direction === 1 ? 0 : t.width) - proj.originX);
-                        // Check obstacle (platform) collision during push
-                        let hitObstacle = false;
-                        if (currentMapData && currentMapData.platforms) {
-                            currentMapData.platforms.forEach(plat => {
-                                let platLeft = plat.x, platRight = plat.x + plat.w;
-                                let platTop = plat.y, platBottom = plat.y + 20;
-                                if (t.position.y + t.height > platTop && t.position.y < platBottom) {
-                                    if (proj.direction === 1 && t.position.x + t.width >= platLeft && t.position.x < platRight) {
-                                        t.position.x = platLeft - t.width; hitObstacle = true;
-                                    } else if (proj.direction === -1 && t.position.x <= platRight && t.position.x + t.width > platLeft) {
-                                        t.position.x = platRight; hitObstacle = true;
-                                    }
-                                }
-                            });
-                        }
-                        // Hit global boundary wall
-                        if (t.position.x <= 0 || t.position.x + t.width >= canvas.width || hitObstacle) {
-                            if (!hitObstacle) t.position.x = t.position.x <= 0 ? 0 : canvas.width - t.width;
-                            t.isBeamPushed = false;
-                            t.takeHit(100, proj.direction, true, true);
-                            screenShake = 45; playSound('heavy_hit'); impactFrames = 4;
-                            for (let k = 0; k < 30; k++) particles.push(new Particle(t.position.x + t.width / 2, t.position.y + t.height / 2, (Math.random() - 0.5) * 35, (Math.random() - 0.5) * 35, proj.data.projColor, 20));
-                            ripples.push(new Ripple(t.position.x + t.width / 2, t.position.y + t.height / 2, proj.data.projColor));
-                            ripples.push(new Ripple(t.position.x + t.width / 2, t.position.y + t.height / 2, '#fff'));
-                            proj.markedForDeletion = true;
-                            proj.pushingTarget = null;
-                            if (t.health <= 0) determineWinner();
-                        }
-                    }
-
-                    if (proj.markedForDeletion) {
-                        if (proj.pushingTarget) proj.pushingTarget.isBeamPushed = false;
-                        projectiles.splice(index, 1);
-                    }
-                });
-            }
-
-            ripples.forEach((rip, index) => { rip.update(); if (rip.life <= 0) ripples.splice(index, 1); });
-            particles.forEach((part, index) => { part.update(); if (part.life <= 0) particles.splice(index, 1); });
-
-            ctx.restore();
-        }
-
-        // --- CONTROLS UI & BINDING ---
-        function formatKey(key) { return key === ' ' ? 'SPACE' : key.toUpperCase(); }
-        function updateControlsText() {
-            document.getElementById('controls-hint').innerHTML = `
-            <strong>P1:</strong> ${formatKey(controls.p1.left)}/${formatKey(controls.p1.right)} (Move) | ${formatKey(controls.p1.jump)} (Jump) | ${formatKey(controls.p1.attack)} (Attack) | ${formatKey(controls.p1.block)} (Block) | <span class="dash-txt">${formatKey(controls.p1.dash)} (Dash)</span> | <span class="highlight">${formatKey(controls.p1.ultimate)} (Ultimate)</span> <br>
-            <span id="p2-controls-text"><strong>P2:</strong> ${formatKey(controls.p2.left)}/${formatKey(controls.p2.right)} (Move) | ${formatKey(controls.p2.jump)} (Jump) | ${formatKey(controls.p2.attack)} (Attack) | ${formatKey(controls.p2.block)} (Block) | <span class="dash-txt">${formatKey(controls.p2.dash)} (Dash)</span> | <span class="highlight2">${formatKey(controls.p2.ultimate)} (Ultimate)</span></span>
-        `;
-            if (isVersusCPU) document.getElementById('p2-controls-text').innerHTML = `<strong>CPU:</strong> Intelligent AI Overlord`;
-        }
-
-        function openControls() {
-            playUISound('click'); document.getElementById('menu-screen').style.display = 'none'; document.getElementById('controls-modal').style.display = 'flex';
-            document.getElementById('col-p2').style.opacity = '1'; document.getElementById('col-p2').style.pointerEvents = 'auto';
-            updateControlsUI();
-        }
-        function closeControls() { playUISound('click'); document.getElementById('controls-modal').style.display = 'none'; document.getElementById('menu-screen').style.display = 'flex'; updateControlsText(); }
-        function updateControlsUI() {
-            ['p1', 'p2'].forEach(p => { Object.keys(controls[p]).forEach(act => { const btn = document.getElementById(`btn-${p}-${act}`); if (btn) btn.innerText = formatKey(controls[p][act]); }); });
-        }
-        function resetControls(p) { playUISound('click'); controls[p] = JSON.parse(JSON.stringify(defaultControls[p])); saveControls(); updateControlsUI(); document.getElementById('ctrl-warning').innerText = ""; }
-        function saveControls() { localStorage.setItem('animeClash_controls', JSON.stringify(controls)); }
-
-        function listenKey(p, action) {
-            if (listeningKey) return; playUISound('click'); const btn = document.getElementById(`btn-${p}-${action}`);
-            btn.innerText = "PRESS KEY..."; btn.classList.add('listening'); listeningKey = { player: p, action: action }; document.getElementById('ctrl-warning').innerText = "";
-        }
-
-        window.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') { togglePause(); return; }
-            if (isPaused) return;
-            if (listeningKey) {
-                event.preventDefault(); const key = event.key === ' ' ? ' ' : (event.key.length === 1 ? event.key.toLowerCase() : event.key);
-                if (key !== 'Escape') {
-                    let conflict = null;
-                    ['p1', 'p2'].forEach(p => { Object.keys(controls[p]).forEach(act => { if (controls[p][act] === key) conflict = { p, act }; }); });
-                    if (conflict) { controls[conflict.p][conflict.act] = controls[listeningKey.player][listeningKey.action]; document.getElementById('ctrl-warning').innerText = `${formatKey(key)} was mapped to ${conflict.p.toUpperCase()} ${conflict.act.toUpperCase()}. Keys swapped!`; }
-                    controls[listeningKey.player][listeningKey.action] = key; saveControls();
-                }
-                document.getElementById(`btn-${listeningKey.player}-${listeningKey.action}`).classList.remove('listening');
-                listeningKey = null; updateControlsUI(); return;
-            }
-
-            if (isGameOver) return;
-            const key = event.key === ' ' ? ' ' : (event.key.length === 1 ? event.key.toLowerCase() : event.key);
-
-            // P1 Controls
-            if (key === controls.p1.right) { keys.p1Right = true; player1.lastKey = 'right'; }
-            if (key === controls.p1.left) { keys.p1Left = true; player1.lastKey = 'left'; }
-            if (key === controls.p1.jump) player1.jump();
-            if (key === controls.p1.attack) player1.attack();
-            if (key === controls.p1.ultimate) player1.fireBeam();
-            if (key === controls.p1.block) { if (!player1.blockBroken) player1.isBlocking = true; }
-            if (key === controls.p1.dash) player1.dash();
-
-            // P2 Controls
-            if (!isVersusCPU) {
-                if (key === controls.p2.right) { keys.p2Right = true; player2.lastKey = 'right'; }
-                if (key === controls.p2.left) { keys.p2Left = true; player2.lastKey = 'left'; }
-                if (key === controls.p2.jump) player2.jump();
-                if (key === controls.p2.attack) player2.attack();
-                if (key === controls.p2.ultimate) player2.fireBeam();
-                if (key === controls.p2.block) { if (!player2.blockBroken) player2.isBlocking = true; }
-                if (key === controls.p2.dash) player2.dash();
-            }
-        });
-
-        window.addEventListener('keyup', (event) => {
-            if (listeningKey) return;
-            const key = event.key === ' ' ? ' ' : (event.key.length === 1 ? event.key.toLowerCase() : event.key);
-            if (key === 'm') toggleMute();
-
-            if (key === controls.p1.right) keys.p1Right = false;
-            if (key === controls.p1.left) keys.p1Left = false;
-            if (key === controls.p1.block) { player1.isBlocking = false; player1.blockBroken = false; }
-            if (key === controls.p1.jump && player1) player1.isJumpHeld = false;
-
-            if (!isVersusCPU) {
-                if (key === controls.p2.right) keys.p2Right = false;
-                if (key === controls.p2.left) keys.p2Left = false;
-                if (key === controls.p2.block) { player2.isBlocking = false; player2.blockBroken = false; }
-                if (key === controls.p2.jump && player2) player2.isJumpHeld = false;
-            }
-        });
-
-        // Initialize controls on load
-        window.addEventListener('DOMContentLoaded', () => { updateControlsText(); });
-    </script>
+    <!-- 4. MODERN CONSOLE BATTLE STAGE -->
+    <div id="battle-wrapper">
+        <div id="game-container">
+            <!-- TOP BATTLE HUD: Tapered Blade Health Bars & Center Medallion -->
+            <div id="ui">
+                <!-- P1 Top HUD -->
+                <div class="fighter-hud p1-hud">
+                    <div class="portrait-medallion p1-medallion">
+                        <canvas id="p1-portrait" width="110" height="110"></canvas>
+                        <div id="p1-awakened-tag" class="awakened-pill">AWAKENED</div>
+                    </div>
+                    <div class="bars-col">
+                        <div class="name-row">
+                            <span id="p1-name" class="nameplate">GOKU</span>
+                            <div id="p1-rounds" class="round-pips"></div>
+                        </div>
+                        <div class="health-blade p1-blade">
+                            <div id="p1-health-trail" class="health-trail"></div>
+                            <div id="p1-health" class="health-bar"></div>
+                        </div>
+                        <div class="guard-strip">
+                            <span class="guard-lbl">GUARD</span>
+                            <div class="guard-track">
+                                <div id="p1-guard" class="guard-bar"></div>
+                            </div>
+                        </div>
+                        <div id="p1-combo" class="combo-box">
+                            <div class="combo-top"><span class="combo-num">0</span><span class="combo-label">HITS</span></div>
+                            <div class="combo-meta"><span class="combo-rank">NICE!</span><span class="combo-dmg">0 DMG</span></div>
+                        </div>
+                        <div id="p1-callout" class="callout-feed"></div>
+                    </div>
+                </div>
+
+                <!-- Center Brushed-Metal Timer -->
+                <div class="center-hud">
+                    <div id="round-banner">ROUND 1</div>
+                    <div class="timer-emblem">
+                        <div id="timer">99</div>
+                    </div>
+                    <button id="hud-pause-btn" class="mini-pause-btn" title="Pause (ESC)">❚❚</button>
+                </div>
+
+                <!-- P2 Top HUD -->
+                <div class="fighter-hud p2-hud">
+                    <div class="bars-col">
+                        <div class="name-row p2-name-row">
+                            <div id="p2-rounds" class="round-pips"></div>
+                            <span id="p2-name" class="nameplate">SUKUNA</span>
+                        </div>
+                        <div class="health-blade p2-blade">
+                            <div id="p2-health-trail" class="health-trail"></div>
+                            <div id="p2-health" class="health-bar"></div>
+                        </div>
+                        <div class="guard-strip p2-guard-strip">
+                            <div class="guard-track">
+                                <div id="p2-guard" class="guard-bar"></div>
+                            </div>
+                            <span class="guard-lbl">GUARD</span>
+                        </div>
+                        <div id="p2-combo" class="combo-box p2-combo">
+                            <div class="combo-top"><span class="combo-num">0</span><span class="combo-label">HITS</span></div>
+                            <div class="combo-meta"><span class="combo-rank">NICE!</span><span class="combo-dmg">0 DMG</span></div>
+                        </div>
+                        <div id="p2-callout" class="callout-feed p2-callout"></div>
+                    </div>
+                    <div class="portrait-medallion p2-medallion">
+                        <canvas id="p2-portrait" width="110" height="110"></canvas>
+                        <div id="p2-awakened-tag" class="awakened-pill">AWAKENED</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTTOM-CORNER CONSOLE TENSION / ULTIMATE GAUGES (Guilty Gear / SF6 style!) -->
+            <div id="bottom-gauges">
+                <div class="tension-dock p1-tension">
+                    <div class="tension-head">
+                        <span class="tension-lbl">SPIRIT GAUGE</span>
+                        <span id="p1-ult-ready" class="ult-ready-chip">ULTIMATE READY</span>
+                    </div>
+                    <div class="energy-track">
+                        <div id="p1-energy" class="energy-bar"></div>
+                        <div class="energy-notch" style="left:30%"></div>
+                        <div class="energy-notch" style="left:65%"></div>
+                    </div>
+                    <div id="p1-gauge-moves" class="gauge-move-hints"></div>
+                </div>
+
+                <!-- Training Quick Controls Dock (Center Bottom in Training) -->
+                <div id="training-bar">
+                    <span class="training-badge">DOJO</span>
+                    <button class="train-btn active" data-train="dummy">STAND</button>
+                    <button class="train-btn" data-train="guard">GUARD</button>
+                    <button class="train-btn" data-train="cpu">FIGHT</button>
+                    <button class="train-btn" data-train="reset">RESET</button>
+                </div>
+
+                <div class="tension-dock p2-tension">
+                    <div class="tension-head p2-tension-head">
+                        <span id="p2-ult-ready" class="ult-ready-chip">ULTIMATE READY</span>
+                        <span class="tension-lbl">SPIRIT GAUGE</span>
+                    </div>
+                    <div class="energy-track">
+                        <div id="p2-energy" class="energy-bar"></div>
+                        <div class="energy-notch" style="right:30%"></div>
+                        <div class="energy-notch" style="right:65%"></div>
+                    </div>
+                    <div id="p2-gauge-moves" class="gauge-move-hints p2-hints"></div>
+                </div>
+            </div>
+
+            <!-- Interactive Beam Clash Tug-of-War Meter -->
+            <div id="clash-hud">
+                <div class="clash-title">BEAM CLASH — MASH ATTACK</div>
+                <div class="clash-bar-wrap">
+                    <div id="clash-p1-fill" class="clash-fill-p1"></div>
+                    <div id="clash-spark-marker"></div>
+                    <div id="clash-p2-fill" class="clash-fill-p2"></div>
+                </div>
+                <div class="clash-keys">
+                    <span id="clash-p1-key">P1: SPACE</span>
+                    <span id="clash-p2-key">P2: ENTER</span>
+                </div>
+            </div>
+
+            <!-- Center Announcer -->
+            <div id="announcer">3</div>
+
+            <!-- Pause Overlay -->
+            <div id="pause-overlay">
+                <div class="pause-card">
+                    <span class="modal-jp">一時停止</span>
+                    <h2 class="modal-title">PAUSED</h2>
+                    <div class="pause-actions">
+                        <button id="resume-btn" class="primary-engage-btn ui-btn">RESUME MATCH</button>
+                        <button id="pause-controls-btn" class="secondary-btn ui-btn">CUSTOM CONTROLS</button>
+                        <button id="pause-restart-btn" class="secondary-btn ui-btn">RESTART MATCH</button>
+                        <button id="quit-menu-btn" class="danger-btn ui-btn">RETURN TO MENU</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Post-Match Result Overlay -->
+            <div id="result-screen">
+                <div class="result-card">
+                    <div id="result-subtitle" class="result-sub">DRAMATIC VICTORY</div>
+                    <div id="winnerText">GOKU WINS</div>
+                    <div id="match-stats-grid" class="match-stats-grid"></div>
+                    <div class="result-actions">
+                        <button id="rematch-btn" class="primary-engage-btn ui-btn">REMATCH</button>
+                        <button id="change-fighters-btn" class="secondary-btn ui-btn">CHANGE FIGHTERS</button>
+                        <button id="main-menu-btn" class="danger-btn ui-btn">MAIN MENU</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main 1280x720 Game Canvas -->
+            <canvas id="gameCanvas" width="1280" height="720"></canvas>
+        </div>
+
+        <!-- Subtle Bottom Controls Strip -->
+        <div class="controls" id="controls-hint"></div>
+    </div>
+
+    <!-- Modular Zero-Build Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/vfx.js"></script>
+    <script src="js/stages.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/projectiles.js"></script>
+    <script src="js/fighter.js"></script>
+    <script src="js/ai.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
 </body>
 
 </html>

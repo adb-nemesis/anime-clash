@@ -1,67 +1,48 @@
-# Anime Clash: Ultimate Arcade
+# Anime Clash 2.0 — Sakuga Edition
 
-Anime Clash: Ultimate Arcade is a hyper-fast 2D fighting game built entirely in a single HTML file! Brawl with 12 iconic anime legends across dynamic arenas using air-dashes, mid-air combos, and screen-shattering ultimates. With 100% procedural art, synth music, local multiplayer, and a ruthless AI, it's pure, hype-driven action!
+**Anime Clash 2.0** is a fast, zero-build 2D anime arcade fighting game built with modular HTML5 Canvas, cel-shaded procedural animation, Sakuga VFX, deep fighting mechanics, and a layered Web Audio DSP synthesizer + dynamic battle soundtrack.
 
-## 🌟 Features
+Open [index.html](index.html) directly in any modern browser to play — no install or build step required.
 
-*   **Zero Dependencies:** The entire game logic, collision, styling, canvas drawing, and physics are self-contained in a single `index.html` file.
-*   **Intelligent CPU AI:** The CPU opponent actively measures distances, blocks projectiles, and executes "cross-up" jump-attacks to break your guard if you play too defensively.
-*   **Local Multiplayer:** Play head-to-head with a friend on the same keyboard.
-*   **Custom Control Mapping:** A built-in UI allows both P1 and P2 to freely remap their controls. Conflict-detection automatically swaps keys so players never get stuck.
-*   **Dynamic Audio System:** Procedurally generated 8-bit chip-tune hit sound effects and background music. Includes a global mute (`M`) toggle.
-*   **Responsive Physics Speed:** High-gravity falling, variable jump-heights, and momentum-carrying dashes provide a razor-sharp, competitive game feel.
+## What's New in 2.0
 
-## ⚔️ Combat Mechanics
+- **Articulated Cel-Shaded Fighters:** All 12 legends rebuilt with expressive faces, animated running/jumping/combo poses, bold ink outlines, iconic outfits & weapons, Awakening/Overdrive modes, HUD portraits, and full-screen Ultimate Cut-In close-ups.
+- **Sakuga-Grade VFX:** Fixed & supercharged hit sparks, elemental melee smears, floating damage numbers, manga black-and-white impact frames, wall-splat craters, dash speedlines, anime Ultimate Cut-In banners, and a spring-damped dynamic fighting camera.
+- **Deep Combat & 12 Signature Specials:**
+  - **3-Hit Light Combo Chain** (`Attack` ×3) with input buffering and **Dash-Canceling** on hit.
+  - **Directional Attacks:** `Up + Attack` (Uppercut Launcher into Air Combos), `Down + Attack` (Low Sweep / Air Meteor Spike).
+  - **12 Unique Signature Specials** (`Special` key, 30% Energy) — Instant Transmission, Galick Barrage, Shadow Clone Rush, Chidori Thrust, Gum-Gum Gatling, Onigiri Blink, Water Wheel, Blood Whip Lash, Lapse: Blue, Dismantle, Air Force Flick, and Blast Rush.
+  - **Perfect Parry (Just-Guard):** Tap `Block` right before impact for a golden shockwave, `0` damage, `+25%` Energy, and attacker stagger.
+  - **Guard Gauge & Guard Crush:** Blocking absorbs pressure via a visible shield bar that shatters if overloaded.
+  - **Interactive Beam Clash Tug-of-War:** Colliding Ultimates trigger a live clash meter where both fighters mash Attack to overpower the opponent!
+  - **Best-of-3 / Best-of-5 Rounds**, **4-Tier Tactical CPU AI** (`Easy` / `Medium` / `Hard` / `Nightmare`), and **Training Mode** (Dummy Stand / Guard / Fight + auto-refill).
+- **8 Living Multi-Layer Parallax Arenas:** Deterministic zero-flicker backgrounds with 3-layer parallax and stage-specific weather/atmosphere (rain, sakura petals, volcanic embers, lanterns, live U.A. Stadium jumbotron, alien sky lightning).
+- **Layered Web Audio DSP Engine:** Zero-latency, offline-reliable multi-layered anime SFX (compressor + stereo plate reverb + positional panning) and a dynamic multi-track anime rock/synth BGM that ramps intensity during Final Round or Awakening, with independent SFX & BGM volume sliders.
 
-*   **Combos & Hit-Stun:** Land rapid attacks to lock the opponent in hit-stun.
-*   **Dash & Cross-Ups:** Press Dash (`Shift` or `O`) to quickly close distance or escape. If an opponent is blocking, dash *through* or jump *over* them and hit them in the back to trigger a **Guard Break**. A broken guard forces the player to visually release and re-press the block key.
-*   **Universal Beam Pushing:** Unleash your character's Ultimate ability! Every ultimate projectile physical catches the opponent, violently bends them backward, and violently shoves them across the arena until they collide with the map boundary for massive execute damage and screen-shake!
-*   **Beam Clashes:** If two characters fire their ultimates at the exact same time, the projectiles will collide in the center of the screen, triggering a massive, cinematic 60-frame energy clash explosion.
-
-## 🥷 Character Roster
-
-Play as 12 unique fighters from across the anime multiverse, each with distinct colors, projectile types, and abilities:
-*   **Goku** (Kamehameha)
-*   **Vegeta** (Final Flash)
-*   **Naruto** (Rasenshuriken)
-*   **Sasuke** (Fireball)
-*   **Luffy** (Gum-Gum Bazooka)
-*   **Zoro** (Pound Phoenix)
-*   **Tanjiro** (Water Dragon)
-*   **Muzan** (Demon Whips)
-*   **Gojo** (Hollow Purple)
-*   **Sukuna** (Cleave)
-*   **Deku** (Detroit Smash)
-*   **Bakugo** (Howitzer Impact)
-
-## 🗺️ Stages
-
-Battle across 8 procedurally drawn arenas with rich canvas elements, parallax backgrounds, and unique obstacle platforms:
-*   **Shibuya Night:** Neon signs and skyscrapers.
-*   **Sky Ruins:** Floating grassy stones and massive pillars.
-*   **Tournament:** Classic martial arts stadium bleachers.
-*   **Infinity Castle:** Infinite wooden staircases and doors.
-*   **Volcano Core:** Heat fog and dripping magma.
-*   **U.A. Stadium:** Running tracks and a massive festival jumbotron.
-*   **Hidden Leaf Village:** Water towers and the Hokage Rock monument.
-*   **Planet Namek:** Three suns, green grass, and Namekian dome houses.
-
-## ⌨️ Default Controls
-
-Keys can be fully customized in the "CONTROLS" menu!
+## Default Controls (Fully Remappable)
 
 | Action | Player 1 | Player 2 |
 | :--- | :--- | :--- |
-| **Move Left**  | `A` | `ArrowLeft` |
-| **Move Right** | `D` | `ArrowRight` |
-| **Jump**       | `W` | `ArrowUp` |
-| **Attack**     | `F` | `K` |
-| **Block**      | `G` | `L` |
-| **Dash**       | `Shift` | `O` |
-| **Ultimate**   | `U` | `I` |
+| **Move Left / Right** | `A` / `D` | `ArrowLeft` / `ArrowRight` |
+| **Jump / Up (Launcher)** | `W` | `ArrowUp` |
+| **Block / Parry / Down (Sweep)** | `S` | `ArrowDown` |
+| **Attack (3-Hit Combo)** | `Space` | `Enter` |
+| **Signature Special (30% Energy)** | `R` | `.` |
+| **Dash / Air Dash / Dash-Cancel** | `Q` | `/` |
+| **Ultimate (100% Energy)** | `E` | `Shift` |
+| **Pause / Mute** | `Esc` / `M` | `Esc` / `M` |
 
-*   **Global Audio Toggle:** `M` or the onscreen UI button.
+## Project Structure
 
-## 🚀 How to Play
-
-Simply open `index.html` in any modern web browser (Chrome, Firefox, Safari, Edge) and click anywhere to start! No servers or installation required.
+- `index.html` — Responsive battle shell & arcade menus
+- `css/style.css` — Neo-arcade HUD, damage trail bars, portraits, modals & animations
+- `js/config.js` — Physics constants, 12 fighter definitions/stats, 8 stages & control storage
+- `js/audio.js` — Layered Web Audio DSP SFX synthesizer & dynamic multi-track BGM
+- `js/vfx.js` — Particles, melee smears, hit sparks, shockwaves, impact frames, cut-ins & camera
+- `js/stages.js` — Deterministic 3-layer parallax arenas, ambient weather & stage thumbnails
+- `js/renderer.js` — Cel-shaded articulated fighter rig, expressions, auras & portraits
+- `js/projectiles.js` — Multi-layered Ultimates, Special projectiles & interactive Beam Clash
+- `js/fighter.js` — Physics, 3-hit combos, directional attacks, 12 specials, parry & guard crush
+- `js/ai.js` — 4-tier reactive CPU AI & Training Dummy controller
+- `js/ui.js` — Animated menus, live character/stage previews, HUD & post-match stats
+- `js/main.js` — Fixed-60Hz accumulator loop, round system, Dramatic K.O. & input handling
